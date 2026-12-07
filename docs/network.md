@@ -125,8 +125,8 @@ sequenceDiagram
 
 | 声明位置 | 方法 | 可靠性 | 权限 | 作用 |
 | --- | --- | --- | --- | --- |
-| `TankController` | `fire_ServerRpc` | 可靠（默认） | Owner | 本地玩家按空格，请求开火 |
-| `TankController` | `updateMovement_ServerRpc(KeyCode)` | `Unreliable` | Owner | 客户端按住 `,` / `.` 时同步炮塔转向 |
+| `TankController` | `fire_ServerRpc` | 可靠（默认） | Owner | 本地玩家按开火键（默认空格），请求开火 |
+| `TankController` | `updateMovement_ServerRpc(float)` | `Unreliable` | Owner | 客户端按住炮塔左/右键时同步转向方向（1 = 左，-1 = 右） |
 | `FixedNetworkTransform` | `sendMatrix_ServerRpc(MatrixData)` | `Unreliable` | Owner | 上报一次位移/旋转增量 |
 | `PlayerListManager` | `SetName_ServerRpc(FixedString64Bytes)` | 可靠（默认） | `RequireOwnership = false` | 客户端设置自己的名字 |
 

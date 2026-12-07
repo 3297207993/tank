@@ -6,9 +6,24 @@
         <ui:VisualElement name="menu" class="start-menu">
             <ui:Button name="newRoom" text="开房间" parse-escape-sequences="true" class="start-link start-link--primary" />
             <ui:Button name="joinRoom" text="加入房间" parse-escape-sequences="true" class="start-link" />
+            <ui:Button name="settings" text="设置" parse-escape-sequences="true" class="start-link" />
             <ui:Button name="language" text="语言：中文" parse-escape-sequences="true" class="start-link" />
             <ui:VisualElement name="languageOptions" class="start-language-options" />
             <ui:Button name="quit" text="退出" parse-escape-sequences="true" class="start-link start-link--quiet" />
+        </ui:VisualElement>
+        <!-- 设置面板：全屏浮层 + 居中卡片，默认隐藏，后续其他设置也往卡片里加 -->
+        <ui:VisualElement name="settingsOverlay" class="settings-overlay" focusable="true">
+            <ui:VisualElement name="settingsCard" class="tk-card settings-card">
+                <ui:Label name="settingsTitle" text="设置" class="tk-title settings-title" />
+                <ui:Label name="settingsSubtitle" text="调整操作方式，设置会自动保存" class="tk-subtitle settings-subtitle" />
+                <ui:Label name="controlsTitle" text="按键设置" class="settings-section-title" />
+                <ui:VisualElement name="bindingRows" class="settings-rows" />
+                <ui:Label name="settingsHint" text="点击右侧按键后按下新键，Esc 取消" class="settings-hint" />
+                <ui:VisualElement class="settings-actions">
+                    <ui:Button name="resetBindings" text="恢复默认" class="tk-btn tk-btn--ghost settings-btn" />
+                    <ui:Button name="closeSettings" text="返回" class="tk-btn tk-btn--primary settings-btn" />
+                </ui:VisualElement>
+            </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

@@ -25,6 +25,8 @@
 │   和朋友来一场坦克对战   │
 │       [ 开房间 ]         │
 │       [ 加入房间 ]       │
+│       [ 设置 ]           │
+│       [ 语言：中文 ]     │
 │       [ 退出 ]           │
 └──────────────────────────┘
 ```
@@ -32,8 +34,37 @@
 - `StartViewManager.Start()` 把按钮接到 `StartSceneControler`：
   - `newRoom` → `SceneManager.LoadScene("Host")`
   - `joinRoom` → `SceneManager.LoadScene("Client")`
+  - `settings` → 打开设置浮层（见下节）
   - `quit` → `Application.Quit()`
 - 界面脚本只负责绑定，场景跳转集中在 `StartSceneControler`。
+
+### 设置面板
+
+```text
+┌──────────────────────────────┐
+│ 设置                         │
+│ 调整操作方式，设置会自动保存 │
+│ 按键设置                     │
+│ 前进              [ W ]      │
+│ 后退              [ S ]      │
+│ 车身左转          [ A ]      │
+│ 车身右转          [ D ]      │
+│ 炮塔左转          [ , ]      │
+│ 炮塔右转          [ . ]      │
+│ 开火              [ 空格 ]   │
+│ 点击右侧按键后按下新键…      │
+│ [恢复默认]          [返回]   │
+└──────────────────────────────┘
+```
+
+- 设置面板和主菜单共用 `StartView.uxml`：`settingsOverlay` 是全屏遮罩，`settingsCard` 是居中卡片，默认 `display: none`，打开时加 `is-open`。
+- 按键行由 `StartViewManager.BuildBindingRows()` 按 `InputBindings.Actions` 动态生成，新增操作只需在 `GameAction` 枚举和 `InputBindings.DefaultKeys` 里补一项，再补一条本地化文案并登记到 `StartViewManager.ActionTextKeys`。
+- 点击某行的按键按钮进入“等待新按键”状态，下一帧开始监听；再按一次 `Esc` 取消，按其他键立即改绑。
+- 新键已被另一个操作占用时，两个操作自动交换按键，保证一键只触发一个操作；`Esc` 和 `None` 不能绑定。
+- “恢复默认”把所有操作恢复成 `W / S / A / D / , / . / 空格`。
+- 绑定结果通过 `InputBindings` 读写 `PlayerPrefs`（`tank.input.<操作名>`），游戏内 `TankController` 直接调用 `InputBindings.IsHeld` / `WasPressedThisFrame`。
+- 设置打开时主菜单按钮会临时设为不可聚焦，面板按钮也不参与键盘焦点，避免改绑空格/回车时误触按钮。
+- 点“返回”、按 `Esc` 或点遮罩空白处关闭设置。
 
 ### 封面背景
 

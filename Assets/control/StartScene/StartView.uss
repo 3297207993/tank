@@ -105,3 +105,110 @@
 .start-menu .start-link.start-link--expanded {
     color: rgb(250, 205, 120);
 }
+
+/* 设置面板：全屏遮罩 + 居中卡片，默认隐藏，打开时加 is-open */
+.settings-overlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(6, 11, 20, 0.62);
+}
+
+.settings-overlay.is-open {
+    display: flex;
+}
+
+.settings-card {
+    width: 560px;
+    padding: 24px 38px 20px 38px;
+    background-color: rgba(13, 23, 39, 0.96);
+}
+
+.settings-title {
+    font-size: 32px;
+}
+
+.settings-subtitle {
+    margin-top: 0;
+    margin-bottom: 12px;
+    font-size: 17px;
+}
+
+.settings-section-title {
+    flex-shrink: 0;
+    font-size: 22px;
+    color: rgb(250, 205, 120);
+    margin-bottom: 6px;
+}
+
+.settings-rows {
+    flex-shrink: 0;
+}
+
+.settings-row {
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    height: 40px;
+    margin-bottom: 6px;
+}
+
+.settings-row-label {
+    font-size: 21px;
+    color: rgba(244, 239, 228, 0.82);
+}
+
+/* 当前按键：点击后进入“等待新按键”状态 */
+.settings-key-btn {
+    width: 170px;
+    height: 36px;
+    margin: 0;
+    padding: 0;
+    border-width: 1px;
+    border-radius: 8px;
+    border-color: rgba(255, 255, 255, 0.16);
+    background-color: rgba(255, 255, 255, 0.06);
+    color: rgb(244, 239, 228);
+    font-size: 20px;
+    -unity-text-align: middle-center;
+    transition-property: background-color, border-color, color;
+    transition-duration: 0.12s;
+}
+
+.settings-key-btn:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    border-color: rgba(250, 205, 120, 0.55);
+    color: rgb(250, 205, 120);
+}
+
+.settings-key-btn.is-capturing {
+    background-color: rgba(242, 181, 68, 0.16);
+    border-color: rgb(242, 181, 68);
+    color: rgb(250, 205, 120);
+}
+
+.settings-hint {
+    flex-shrink: 0;
+    font-size: 15px;
+    color: rgba(244, 239, 228, 0.45);
+    margin-top: 2px;
+}
+
+.settings-actions {
+    flex-shrink: 0;
+    flex-direction: row;
+    justify-content: space-between;
+    margin-top: 14px;
+}
+
+.settings-card .settings-btn {
+    width: 170px;
+    height: 40px;
+    font-size: 21px;
+}

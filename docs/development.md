@@ -113,6 +113,7 @@ Gizmos 只在服务器进程里有意义。
 | `Assets/control/ClientConnection/` | 房间列表、地址表单、DNS、连接 |
 | `Assets/control/HostConnectionView/` | 大厅、玩家列表、踢人、加电脑 |
 | `Assets/control/ScoreTable/` | 计分板 |
+| `Assets/control/Settings/` | 按键绑定（`InputBindings`，PlayerPrefs 持久化） |
 | `Assets/control/Network/` | `HostController`、`ServerAddress`、局域网房间发现 |
 | `Assets/control/HostViewManager/` | 顶部栏按钮 |
 | `Assets/control/style/` | 公共 USS |
@@ -137,7 +138,7 @@ Gizmos 只在服务器进程里有意义。
 
 | 程序集 | 位置 | 覆盖内容 |
 | --- | --- | --- |
-| `TankGame.Tests.EditMode` | `Assets/Tests/EditMode` | 地图格子数据与连通性、A* 寻路、`TimeGate`/`Timed` 计时、地图坐标换算、坦克初始弹药与子弹速度、`FixedNetworkTransform` 矩阵叠加 |
+| `TankGame.Tests.EditMode` | `Assets/Tests/EditMode` | 地图格子数据与连通性、A* 寻路、`TimeGate`/`Timed` 计时、地图坐标换算、坦克初始弹药与子弹速度、按键绑定交换与恢复默认、`FixedNetworkTransform` 矩阵叠加 |
 | `TankGame.Tests.PlayMode` | `Assets/Tests/PlayMode` | 子弹发射冲量、`SelfDestroy` 到点销毁 |
 
 在编辑器里用 `Window > General > Test Runner` 运行；日常改逻辑跑 EditMode 即可，涉及物理或生命周期的改动再跑 PlayMode。

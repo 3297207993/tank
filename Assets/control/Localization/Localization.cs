@@ -152,8 +152,32 @@ public static class Localization
         // 开始菜单
         { "menu.newRoom", "开房间" },
         { "menu.joinRoom", "加入房间" },
+        { "menu.settings", "设置" },
         { "menu.language", "语言：{0}" },
         { "menu.quit", "退出" },
+
+        // 设置
+        { "settings.title", "设置" },
+        { "settings.subtitle", "调整操作方式，设置会自动保存" },
+        { "settings.controls", "按键设置" },
+        { "settings.action.forward", "前进" },
+        { "settings.action.backward", "后退" },
+        { "settings.action.turnLeft", "车身左转" },
+        { "settings.action.turnRight", "车身右转" },
+        { "settings.action.turretLeft", "炮塔左转" },
+        { "settings.action.turretRight", "炮塔右转" },
+        { "settings.action.fire", "开火" },
+        { "settings.pressKey", "按下新按键…" },
+        { "settings.hint", "点击右侧按键后按下新键，Esc 取消" },
+        { "settings.capturingHint", "按下新的按键…（Esc 取消）" },
+        { "settings.reset", "恢复默认" },
+        { "settings.back", "返回" },
+
+        // 按键名
+        { "key.space", "空格" },
+        { "key.mouseLeft", "鼠标左键" },
+        { "key.mouseRight", "鼠标右键" },
+        { "key.mouseMiddle", "鼠标中键" },
 
         // 加入房间
         { "join.title", "加入房间" },
@@ -224,8 +248,32 @@ public static class Localization
         // Main menu
         { "menu.newRoom", "Create Room" },
         { "menu.joinRoom", "Join Room" },
+        { "menu.settings", "Settings" },
         { "menu.language", "Language: {0}" },
         { "menu.quit", "Quit" },
+
+        // Settings
+        { "settings.title", "Settings" },
+        { "settings.subtitle", "Customize controls. Changes are saved automatically" },
+        { "settings.controls", "Key Bindings" },
+        { "settings.action.forward", "Move Forward" },
+        { "settings.action.backward", "Move Backward" },
+        { "settings.action.turnLeft", "Turn Left" },
+        { "settings.action.turnRight", "Turn Right" },
+        { "settings.action.turretLeft", "Turret Left" },
+        { "settings.action.turretRight", "Turret Right" },
+        { "settings.action.fire", "Fire" },
+        { "settings.pressKey", "Press a key…" },
+        { "settings.hint", "Click a key on the right, then press the new key. Esc cancels" },
+        { "settings.capturingHint", "Press a new key… (Esc cancels)" },
+        { "settings.reset", "Reset Defaults" },
+        { "settings.back", "Back" },
+
+        // Key names
+        { "key.space", "Space" },
+        { "key.mouseLeft", "Left Mouse" },
+        { "key.mouseRight", "Right Mouse" },
+        { "key.mouseMiddle", "Middle Mouse" },
 
         // Join room
         { "join.title", "Join Room" },

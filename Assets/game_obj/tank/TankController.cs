@@ -90,9 +90,9 @@ public class TankController : NetworkBehaviour
     void Update()
     {
         if (!IsLocalPlayer || isBot) return;
-        if(Input.GetKeyDown(KeyCode.Space))
+        if (InputBindings.WasPressedThisFrame(GameAction.Fire))
         {
-            if(bulletCount.Value>0)
+            if (bulletCount.Value > 0)
                 fire_ServerRpc();
         }
     }
@@ -102,24 +102,24 @@ public class TankController : NetworkBehaviour
         if (!IsLocalPlayer || isBot) return;
 
         float throttle = 0f;
-        if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) throttle += 1f;
-        else if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) throttle -= 1f;
+        if (InputBindings.IsHeld(GameAction.Forward)) throttle += 1f;
+        else if (InputBindings.IsHeld(GameAction.Backward)) throttle -= 1f;
 
         float steer = 0f;
-        if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) steer += 1f;
-        else if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) steer -= 1f;
+        if (InputBindings.IsHeld(GameAction.TurnLeft)) steer += 1f;
+        else if (InputBindings.IsHeld(GameAction.TurnRight)) steer -= 1f;
 
         if (throttle != 0f || steer != 0f) ApplyDrive(throttle, steer);
 
-        if (Input.GetKey(KeyCode.Comma))
+        if (InputBindings.IsHeld(GameAction.TurretLeft))
         {
             ApplyTurret(1f);
-            if (!IsServer) updateMovement_ServerRpc(KeyCode.Comma);
+            if (!IsServer) updateMovement_ServerRpc(1f);
         }
-        else if (Input.GetKey(KeyCode.Period))
+        else if (InputBindings.IsHeld(GameAction.TurretRight))
         {
             ApplyTurret(-1f);
-            if (!IsServer) updateMovement_ServerRpc(KeyCode.Period);
+            if (!IsServer) updateMovement_ServerRpc(-1f);
         }
     }
 
@@ -200,17 +200,11 @@ public class TankController : NetworkBehaviour
         bulletCount.Value += 1;
     }
 
+    //客户端只上报炮塔旋转方向；具体按键由本地设置决定，不能把 KeyCode 直接发给服务器
     [ServerRpc(Delivery = RpcDelivery.Unreliable)]
-    void updateMovement_ServerRpc(KeyCode key) {
-        switch (key)
-        {
-            case KeyCode.Comma:
-                turretLeft();
-                break;
-            case KeyCode.Period:
-                turretRight();
-                break;
-        }
+    void updateMovement_ServerRpc(float turretDirection) {
+        if (turretDirection > 0f) turretLeft();
+        else if (turretDirection < 0f) turretRight();
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
