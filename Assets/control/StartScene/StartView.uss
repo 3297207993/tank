@@ -28,12 +28,14 @@
 /* 文字链接样式的按钮：无底板、无边框，悬停只变颜色 */
 .start-menu .start-link {
     flex-shrink: 0;
+    width: 260px;
     height: 44px;
     margin: 0 0 8px 0;
     padding: 0;
     border-width: 0;
     border-radius: 0;
     background-color: transparent;
+    background-image: none;
     font-size: 26px;
     color: rgba(244, 239, 228, 0.85);
     -unity-text-align: middle-left;
@@ -41,8 +43,10 @@
     transition-duration: 0.12s;
 }
 
+/* 悬停：显示左浓右淡的横向灰色渐变（2022.3 的 USS 不支持 linear-gradient，用贴图） */
 .start-menu .start-link:hover {
     background-color: transparent;
+    background-image: url("project://database/Assets/control/StartScene/start_hover_bg.png?fileID=2800000&guid=24dfaffd52675ff4ebc181005b3da803&type=3");
     color: rgb(250, 205, 120);
 }
 
