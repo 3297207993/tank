@@ -1,4 +1,4 @@
-/* 开始菜单：居中的竖排卡片 */
+/* 开始菜单：左下角贴边的透明浮层，没有卡片底板，按钮做成竖排文字链接 */
 
 /* 封面背景：全屏铺满（scale-and-crop 会裁掉多余部分，不变形），
    图片由 Tools/tank_art/gen_menu_bg.py 生成。 */
@@ -12,46 +12,57 @@
     -unity-background-scale-mode: scale-and-crop;
 }
 
-/* 压一层冷色遮罩，让卡片和文字在任何显示器上都够清楚 */
-.start-scrim {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(8, 14, 24, 0.30);
+/* 覆盖 tk-root 的居中布局：整块内容贴到左下角 */
+.tk-root.start-screen {
+    align-items: flex-start;
+    justify-content: flex-end;
 }
 
-.start-card {
-    width: 520px;
-    margin: 24px;
-    padding: 52px 56px 36px 56px;
-    align-items: center;
-}
-
-.start-title {
+.start-menu {
     flex-shrink: 0;
-    font-size: 68px;
-    color: rgb(244, 239, 228);
-    -unity-text-align: middle-center;
+    align-items: flex-start;
+    margin-left: 72px;
+    margin-bottom: 48px;
 }
 
-.start-subtitle {
-    margin-top: 12px;
-    margin-bottom: 44px;
-    -unity-text-align: middle-center;
+/* 文字链接样式的按钮：无底板、无边框，悬停只变颜色 */
+.start-menu .start-link {
+    flex-shrink: 0;
+    height: 44px;
+    margin: 0 0 8px 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: transparent;
+    font-size: 26px;
+    color: rgba(244, 239, 228, 0.85);
+    -unity-text-align: middle-left;
+    transition-property: color;
+    transition-duration: 0.12s;
 }
 
-.start-btn {
-    width: 300px;
-    height: 56px;
-    font-size: 30px;
-    margin-bottom: 16px;
+.start-menu .start-link:hover {
+    background-color: transparent;
+    color: rgb(250, 205, 120);
 }
 
-.start-quit {
-    width: 120px;
-    height: 40px;
-    font-size: 22px;
-    margin-top: 14px;
+.start-menu .start-link:active {
+    background-color: transparent;
+    color: rgb(242, 181, 68);
+}
+
+.start-menu .start-link.start-link--primary {
+    color: rgb(242, 181, 68);
+}
+
+.start-menu .start-link.start-link--primary:hover {
+    color: rgb(252, 214, 140);
+}
+
+.start-menu .start-link.start-link--quiet {
+    color: rgba(244, 239, 228, 0.45);
+}
+
+.start-menu .start-link.start-link--quiet:hover {
+    color: rgba(244, 239, 228, 0.85);
 }

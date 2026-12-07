@@ -3,13 +3,10 @@
     <Style src="project://database/Assets/control/StartScene/StartView.uss?fileID=7433441132597879392&amp;guid=c4b55343b5f841f489de10b656fe3dc0&amp;type=3#StartView" />
     <ui:VisualElement name="root" class="tk-root start-screen">
         <ui:VisualElement name="startBg" class="start-bg" picking-mode="Ignore" />
-        <ui:VisualElement name="startScrim" class="start-scrim" picking-mode="Ignore" />
-        <ui:VisualElement name="card" class="tk-card start-card">
-            <ui:Label tabindex="-1" text="坦克动荡" parse-escape-sequences="true" class="start-title" />
-            <ui:Label tabindex="-1" text="和朋友来一场坦克对战" parse-escape-sequences="true" class="tk-subtitle start-subtitle" />
-            <ui:Button name="newRoom" text="开房间" parse-escape-sequences="true" class="tk-btn tk-btn--primary start-btn" />
-            <ui:Button name="joinRoom" text="加入房间" parse-escape-sequences="true" class="tk-btn tk-btn--ghost start-btn" />
-            <ui:Button name="quit" text="退出" parse-escape-sequences="true" class="tk-btn tk-btn--ghost start-quit" />
+        <ui:VisualElement name="menu" class="start-menu">
+            <ui:Button name="newRoom" text="开房间" parse-escape-sequences="true" class="start-link start-link--primary" />
+            <ui:Button name="joinRoom" text="加入房间" parse-escape-sequences="true" class="start-link" />
+            <ui:Button name="quit" text="退出" parse-escape-sequences="true" class="start-link start-link--quiet" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>
