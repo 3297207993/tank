@@ -15,8 +15,19 @@ public enum GameLanguage
 public static class Localization
 {
     const string PrefsKey = "tank.language";
-    const string ChineseCode = "zh";
-    const string EnglishCode = "en";
+
+    static readonly GameLanguage[] supportedLanguages =
+    {
+        GameLanguage.Chinese,
+        GameLanguage.English,
+    };
+
+    // 语言选项里显示各语言自己的名字，切换界面语言后也保持原样
+    static readonly Dictionary<GameLanguage, string> nativeNames = new Dictionary<GameLanguage, string>
+    {
+        { GameLanguage.Chinese, "中文" },
+        { GameLanguage.English, "English" },
+    };
 
     static bool initialized;
     static GameLanguage current;
@@ -24,6 +35,9 @@ public static class Localization
 
     /// <summary>切换语言后触发，开始菜单用它立即刷新自己的文字。</summary>
     public static event Action LanguageChanged;
+
+    /// <summary>当前支持的语言，开始菜单按这个顺序生成选项。</summary>
+    public static IReadOnlyList<GameLanguage> SupportedLanguages => supportedLanguages;
 
     public static GameLanguage Current
     {
@@ -34,9 +48,13 @@ public static class Localization
         }
     }
 
-    /// <summary>当前语言自己的名字，用于“语言：中文 / Language: English”。</summary>
-    public static string CurrentLanguageName =>
-        Get(Current == GameLanguage.Chinese ? "language.zh" : "language.en");
+    /// <summary>语言自己的名字，用于语言选项和“语言：中文 / Language: English”。</summary>
+    public static string GetNativeLanguageName(GameLanguage language)
+    {
+        return nativeNames.TryGetValue(language, out var name) ? name : language.ToString();
+    }
+
+    public static string CurrentLanguageName => GetNativeLanguageName(Current);
 
     static void EnsureInitialized()
     {
@@ -45,11 +63,31 @@ public static class Localization
 
         // 没存过就跟随系统语言：中文系统显示中文，其他显示英文
         var saved = PlayerPrefs.GetString(PrefsKey, string.Empty);
-        if (saved == ChineseCode) current = GameLanguage.Chinese;
-        else if (saved == EnglishCode) current = GameLanguage.English;
-        else current = DetectSystemLanguage();
+        current = ParseSavedLanguage(saved) ?? DetectSystemLanguage();
+        table = GetTable(current);
+    }
 
-        table = current == GameLanguage.English ? English : Chinese;
+    static GameLanguage? ParseSavedLanguage(string saved)
+    {
+        if (string.IsNullOrEmpty(saved)) return null;
+        foreach (var language in supportedLanguages)
+        {
+            if (string.Equals(language.ToString(), saved, StringComparison.OrdinalIgnoreCase))
+                return language;
+        }
+
+        // 兼容旧版本保存的 zh / en
+        switch (saved)
+        {
+            case "zh": return GameLanguage.Chinese;
+            case "en": return GameLanguage.English;
+            default: return null;
+        }
+    }
+
+    static Dictionary<string, string> GetTable(GameLanguage language)
+    {
+        return tables.TryGetValue(language, out var result) ? result : Chinese;
     }
 
     static GameLanguage DetectSystemLanguage()
@@ -65,19 +103,14 @@ public static class Localization
         }
     }
 
-    public static void ToggleLanguage()
-    {
-        SetLanguage(Current == GameLanguage.Chinese ? GameLanguage.English : GameLanguage.Chinese);
-    }
-
     public static void SetLanguage(GameLanguage language)
     {
         EnsureInitialized();
         if (current == language) return;
 
         current = language;
-        table = language == GameLanguage.English ? English : Chinese;
-        PlayerPrefs.SetString(PrefsKey, language == GameLanguage.English ? EnglishCode : ChineseCode);
+        table = GetTable(language);
+        PlayerPrefs.SetString(PrefsKey, language.ToString());
         PlayerPrefs.Save();
         LanguageChanged?.Invoke();
     }
@@ -109,8 +142,8 @@ public static class Localization
     static string Lookup(string key)
     {
         if (table.TryGetValue(key, out var text)) return text;
-        // 英文表缺条目时回退中文，避免界面上直接露出 key
-        if (current == GameLanguage.English && Chinese.TryGetValue(key, out var fallback)) return fallback;
+        // 其他语言表缺条目时回退中文，避免界面上直接露出 key
+        if (current != GameLanguage.Chinese && Chinese.TryGetValue(key, out var fallback)) return fallback;
         return null;
     }
 
@@ -121,8 +154,6 @@ public static class Localization
         { "menu.joinRoom", "加入房间" },
         { "menu.language", "语言：{0}" },
         { "menu.quit", "退出" },
-        { "language.zh", "中文" },
-        { "language.en", "English" },
 
         // 加入房间
         { "join.title", "加入房间" },
@@ -195,8 +226,6 @@ public static class Localization
         { "menu.joinRoom", "Join Room" },
         { "menu.language", "Language: {0}" },
         { "menu.quit", "Quit" },
-        { "language.zh", "Chinese" },
-        { "language.en", "English" },
 
         // Join room
         { "join.title", "Join Room" },
@@ -264,4 +293,12 @@ public static class Localization
         { "score.close", "Back" },
         { "score.playerFallback", "Player {0}" },
     };
+
+    // 新增语种时在这里补一张文本表，并在 supportedLanguages / nativeNames 里登记
+    static readonly Dictionary<GameLanguage, Dictionary<string, string>> tables =
+        new Dictionary<GameLanguage, Dictionary<string, string>>
+        {
+            { GameLanguage.Chinese, Chinese },
+            { GameLanguage.English, English },
+        };
 }

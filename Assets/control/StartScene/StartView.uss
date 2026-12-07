@@ -71,17 +71,37 @@
     color: rgba(244, 239, 228, 0.85);
 }
 
-/* 语言切换：比主选项更小、更低调，放在菜单最下方 */
-.start-menu .start-link.start-link--setting {
-    height: 34px;
-    margin-top: 20px;
-    margin-bottom: 0;
-    font-size: 20px;
-    color: rgba(244, 239, 228, 0.38);
+/* 语言子菜单：点“语言”后在下面展开，按当前支持的语言动态生成选项 */
+.start-language-options {
+    display: none;
+    flex-direction: column;
+    flex-shrink: 0;
+    margin-bottom: 6px;
 }
 
-.start-menu .start-link.start-link--setting:hover {
-    background-color: transparent;
+.start-language-options.is-open {
+    display: flex;
+}
+
+.start-menu .start-link.start-link--language-option {
+    width: 220px;
+    height: 36px;
+    margin: 0 0 2px 24px;
+    font-size: 21px;
+    color: rgba(244, 239, 228, 0.65);
     background-image: none;
-    color: rgba(250, 205, 120, 0.9);
+}
+
+.start-menu .start-link.start-link--language-option:hover {
+    background-image: none;
+    color: rgb(252, 214, 140);
+}
+
+.start-menu .start-link.start-link--language-option.start-language-option--selected {
+    color: rgb(242, 181, 68);
+}
+
+/* 语言选项展开时，“语言”这一行保持高亮 */
+.start-menu .start-link.start-link--expanded {
+    color: rgb(250, 205, 120);
 }
