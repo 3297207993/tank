@@ -33,6 +33,7 @@ public class ClientViewManager : MonoBehaviour
         quitButton = root.Q<Button>("quit");
         tipLabel = root.Q<Label>("tip");
         portPlaceholder = root.Q<Label>("portPlaceholder");
+        ApplyLanguage(root);
 
         transport = NetworkManager.Singleton.GetComponent<UnityTransport>();
         // 端口留空时用场景里给 UnityTransport 配的默认端口
@@ -73,6 +74,22 @@ public class ClientViewManager : MonoBehaviour
         roomBrowser.RoomSelected += OnRoomSelected;
     }
 
+    // 语言只能在开始菜单切换，这里进入场景时按当前语言铺一次静态文案
+    static void ApplyLanguage(VisualElement root)
+    {
+        root.EnableInClassList("lang-en", Localization.Current == GameLanguage.English);
+        root.SetLocalizedText("title", "join.title");
+        root.SetLocalizedText("subtitle", "join.subtitle");
+        root.SetLocalizedText("discoverTitle", "join.nearbyRooms");
+        root.SetLocalizedText("refresh", "join.refresh");
+        root.SetLocalizedText("discoverHint", "join.searching");
+        root.SetLocalizedText("nameLabel", "join.name");
+        root.SetLocalizedText("addressLabel", "join.address");
+        root.SetLocalizedText("portLabel", "join.port");
+        root.SetLocalizedText("ok", "join.confirm");
+        root.SetLocalizedText("quit", "join.quit");
+    }
+
     void OnRoomSelected(DiscoveredRoom room)
     {
         if (room == null) return;
@@ -80,7 +97,7 @@ public class ClientViewManager : MonoBehaviour
         addressInputField.SetValueWithoutNotify(room.Address);
         portInputField.SetValueWithoutNotify(room.Info.gamePort != 0 ? room.Info.gamePort.ToString() : string.Empty);
         RefreshInputState();
-        SetTip($"已选择 {room.Info.roomName}（{room.Address}:{room.Info.gamePort}），点“确定”加入");
+        SetTip(Localization.Format("join.selected", room.Info.roomName, room.Address, room.Info.gamePort));
     }
 
     void RefreshInputState()
@@ -98,7 +115,7 @@ public class ClientViewManager : MonoBehaviour
         // 名字必填：空着会沿用静态字段的默认值“房主”，和大厅里的房主重名
         if (!addressEmpty && !addressOk) SetTip(addressError, true);
         else if (!portEmpty && !portOk) SetTip(portError, true);
-        else if (nameEmpty) SetTip("请先填写你的名字");
+        else if (nameEmpty) SetTip(Localization.Get("join.nameRequired"));
         else SetTip(string.Empty);
 
         okButton.SetEnabled(!nameEmpty && addressOk && portOk && !connecting);
@@ -140,7 +157,7 @@ public class ClientViewManager : MonoBehaviour
         {
             // 按钮本来就会禁用，这里再兜一层，防止以后接了回车键之类的入口绕过校验
             RefreshInputState();
-            SetTip("请先填写你的名字", true);
+            SetTip(Localization.Get("join.nameRequired"), true);
             return;
         }
 
@@ -162,7 +179,7 @@ public class ClientViewManager : MonoBehaviour
 
         connecting = true;
         RefreshInputState();
-        SetTip("正在解析地址…");
+        SetTip(Localization.Get("join.resolving"));
 
         try
         {
@@ -175,7 +192,7 @@ public class ClientViewManager : MonoBehaviour
                 {
                     connecting = false;
                     RefreshInputState();
-                    SetTip($"无法解析地址 {host}", true);
+                    SetTip(Localization.Format("join.resolveFailed", host), true);
                     return;
                 }
                 address = resolved;
@@ -188,12 +205,12 @@ public class ClientViewManager : MonoBehaviour
             transport.ConnectionData.Address = address;
             transport.ConnectionData.Port = port;
 
-            if (NetworkManager.Singleton.StartClient()) SetTip($"正在连接 {host}:{port}…");
+            if (NetworkManager.Singleton.StartClient()) SetTip(Localization.Format("join.connecting", host, port));
             else
             {
                 connecting = false;
                 RefreshInputState();
-                SetTip("连接失败，请检查地址和端口", true);
+                SetTip(Localization.Get("join.connectFailed"), true);
             }
         }
         catch (System.Exception e)
@@ -202,7 +219,7 @@ public class ClientViewManager : MonoBehaviour
             if (destroyed) return;
             connecting = false;
             RefreshInputState();
-            SetTip("连接失败，请检查地址和端口", true);
+            SetTip(Localization.Get("join.connectFailed"), true);
         }
     }
 
@@ -218,5 +235,14 @@ public class ClientViewManager : MonoBehaviour
         if (roomBrowser != null) roomBrowser.RoomSelected -= OnRoomSelected;
     }
 
-    public static string clientName = "房主";
+    static string clientNameValue;
+
+    /// <summary>大厅里显示的玩家名；没填时用当前语言下的“房主 / Host”。</summary>
+    public static string clientName
+    {
+        get => string.IsNullOrEmpty(clientNameValue)
+            ? Localization.Get("player.defaultHostName")
+            : clientNameValue;
+        set => clientNameValue = value;
+    }
 }

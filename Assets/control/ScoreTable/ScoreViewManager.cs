@@ -22,6 +22,15 @@ public class ScoreViewManager : MonoBehaviour
         root = GetComponent<UIDocument>().rootVisualElement;
         root.style.display = DisplayStyle.None;
 
+        root.SetLocalizedText("title", "score.title");
+        root.SetLocalizedText("subtitle", "score.subtitle");
+        root.SetLocalizedText("headRank", "score.rank");
+        root.SetLocalizedText("headPlayer", "score.player");
+        root.SetLocalizedText("headKills", "score.kills");
+        root.SetLocalizedText("headDeaths", "score.deaths");
+        root.SetLocalizedText("headSurvivals", "score.survivals");
+        root.SetLocalizedText("close", "score.close");
+
         list = root.Q<ListView>("list");
         list.itemsSource = ranking;
         list.selectionType = SelectionType.None;

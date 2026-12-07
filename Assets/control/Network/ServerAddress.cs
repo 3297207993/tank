@@ -23,7 +23,7 @@ public static class ServerAddress
         var text = (input ?? string.Empty).Trim();
         if (text.Length == 0)
         {
-            error = "请输入服务器地址";
+            error = Localization.Get("address.required");
             return false;
         }
 
@@ -35,7 +35,7 @@ public static class ServerAddress
         text = text.Trim();
         if (text.Length == 0)
         {
-            error = "地址格式不正确";
+            error = Localization.Get("address.invalid");
             return false;
         }
 
@@ -46,7 +46,7 @@ public static class ServerAddress
             var close = text.IndexOf(']');
             if (close < 0)
             {
-                error = "IPv6 地址缺少 ]";
+                error = Localization.Get("address.ipv6MissingBracket");
                 return false;
             }
             host = text.Substring(1, close - 1);
@@ -55,7 +55,7 @@ public static class ServerAddress
             {
                 if (rest[0] != ':')
                 {
-                    error = "地址格式不正确";
+                    error = Localization.Get("address.invalid");
                     return false;
                 }
                 portText = rest.Substring(1);
@@ -81,7 +81,7 @@ public static class ServerAddress
         host = host.Trim();
         if (host.Length == 0 || !IsValidHost(host))
         {
-            error = "地址格式不正确";
+            error = Localization.Get("address.invalid");
             return false;
         }
 
@@ -107,7 +107,7 @@ public static class ServerAddress
 
         if (!ushort.TryParse(text, out var value) || value == 0)
         {
-            error = "端口应为 1-65535 之间的数字";
+            error = Localization.Get("port.invalid");
             return false;
         }
 

@@ -14,7 +14,7 @@ public class ClientItemManager
         var label = element.Q<Label>("name");
         label.text = data.name.ToString();
         var id = element.Q<Label>("id");
-        id.text = data.isBot ? "电脑" : "ID: " + data.clientId;
+        id.text = data.isBot ? Localization.Get("lobby.bot") : "ID: " + data.clientId;
         //大厅不展示战绩，击杀等数据只在计分板里看
 
         var localId = NetworkManager.Singleton.LocalClientId;
@@ -26,12 +26,15 @@ public class ClientItemManager
         var role = element.Q<Label>("role");
         if (role != null)
         {
-            role.text = isHost ? "房主" : (isLocal ? "你" : "");
+            role.text = isHost
+                ? Localization.Get("lobby.roleHost")
+                : (isLocal ? Localization.Get("lobby.roleYou") : "");
             role.EnableInClassList("is-hidden", role.text.Length == 0);
         }
 
         // 点击回调在 makeItem 里只注册一次，这里只负责同步按钮状态和当前玩家数据
         var kick_btn = element.Q<Button>("kick");
+        kick_btn.text = Localization.Get("lobby.kick");
         kick_btn.userData = data;
         kick_btn.style.display = NetworkManager.Singleton.IsServer ? DisplayStyle.Flex : DisplayStyle.None;
         kick_btn.SetEnabled(!isLocal);

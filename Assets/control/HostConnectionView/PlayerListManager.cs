@@ -154,7 +154,7 @@ public class PlayerListManager:NetworkBehaviour
     public ulong AddBot(string botName)
     {
         if (!IsServer) return 0;
-        if (string.IsNullOrEmpty(botName)) botName = $"电脑 {nextBotIndex + 1}";
+        if (string.IsNullOrEmpty(botName)) botName = Localization.Format("bot.name", nextBotIndex + 1);
         ulong botId = BotIdBase + (ulong)nextBotIndex++;
         PlayerList.Add(new ClientData
         {

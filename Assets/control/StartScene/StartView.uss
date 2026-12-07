@@ -70,3 +70,18 @@
 .start-menu .start-link.start-link--quiet:hover {
     color: rgba(244, 239, 228, 0.85);
 }
+
+/* 语言切换：比主选项更小、更低调，放在菜单最下方 */
+.start-menu .start-link.start-link--setting {
+    height: 34px;
+    margin-top: 20px;
+    margin-bottom: 0;
+    font-size: 20px;
+    color: rgba(244, 239, 228, 0.38);
+}
+
+.start-menu .start-link.start-link--setting:hover {
+    background-color: transparent;
+    background-image: none;
+    color: rgba(250, 205, 120, 0.9);
+}

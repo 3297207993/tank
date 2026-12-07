@@ -207,3 +207,16 @@
     width: 160px;
     margin: 0 13px;
 }
+
+/* 英文标签和“2 players”这类文字更长，给固定宽度的列留出空间 */
+.lang-en .field-label {
+    width: 112px;
+}
+
+.lang-en .room-players {
+    width: 92px;
+}
+
+.lang-en .room-state {
+    width: 84px;
+}

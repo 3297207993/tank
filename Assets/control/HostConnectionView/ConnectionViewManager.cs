@@ -32,6 +32,17 @@ public class ConnectionViewManager : NetworkBehaviour
         startButton = ui.Q<Button>("start");
         countLabel = ui.Q<Label>("count");
         hintLabel = ui.Q<Label>("hint");
+
+        // 语言只能在开始菜单切换，进入大厅时按当前语言铺一次静态文案
+        ui.SetLocalizedText("title", "lobby.title");
+        ui.SetLocalizedText("subtitle", "lobby.subtitle");
+        ui.SetLocalizedText("headName", "lobby.player");
+        ui.SetLocalizedText("addBot", "lobby.addBot");
+        ui.SetLocalizedText("quit", "lobby.quit");
+        ui.SetLocalizedText("start", "lobby.start");
+        countLabel.text = Localization.FormatCount("lobby.count", 1);
+        hintLabel.text = Localization.Get("lobby.hintWaiting");
+
         startButton.clicked += () => { startGame_ClientRpc(); };
         startButton.SetEnabled(false);
         ui.Q<Button>("quit").clicked += () => { 
@@ -133,11 +144,11 @@ public class ConnectionViewManager : NetworkBehaviour
 
         var count = playerList.Count;
         var ready = count > 1;
-        if (countLabel != null) countLabel.text = $"{count} 名玩家";
+        if (countLabel != null) countLabel.text = Localization.FormatCount("lobby.count", count);
         if (hintLabel != null)
         {
-            if (ready) hintLabel.text = IsServer ? "人都到齐了，可以开始" : "等待房主开始游戏";
-            else hintLabel.text = IsServer ? "等待其他玩家加入，或点“添加电脑”开始" : "等待房主开始游戏";
+            if (ready) hintLabel.text = Localization.Get(IsServer ? "lobby.ready" : "lobby.waitingForHost");
+            else hintLabel.text = Localization.Get(IsServer ? "lobby.waitingOrBot" : "lobby.waitingForHost");
             hintLabel.EnableInClassList("lobby-hint--ready", ready);
         }
         if (IsServer) startButton.SetEnabled(ready);

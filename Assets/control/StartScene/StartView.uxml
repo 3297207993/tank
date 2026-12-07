@@ -7,6 +7,7 @@
             <ui:Button name="newRoom" text="开房间" parse-escape-sequences="true" class="start-link start-link--primary" />
             <ui:Button name="joinRoom" text="加入房间" parse-escape-sequences="true" class="start-link" />
             <ui:Button name="quit" text="退出" parse-escape-sequences="true" class="start-link start-link--quiet" />
+            <ui:Button name="language" text="语言：中文" parse-escape-sequences="true" class="start-link start-link--setting" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

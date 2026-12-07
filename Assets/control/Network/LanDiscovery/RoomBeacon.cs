@@ -28,7 +28,7 @@ public class RoomBeacon : MonoBehaviour
     void Start()
     {
         hostName = ClientViewManager.clientName;
-        if (string.IsNullOrWhiteSpace(hostName)) hostName = "房主";
+        if (string.IsNullOrWhiteSpace(hostName)) hostName = Localization.Get("player.defaultHostName");
         resolvedRoomName = string.IsNullOrWhiteSpace(roomName) ? MakeDefaultRoomName() : roomName;
         roomId = DiscoveryProtocol.NewRoomId();
 
@@ -97,13 +97,9 @@ public class RoomBeacon : MonoBehaviour
     static string MakeDefaultRoomName()
     {
         // 同一局域网里可能开着好几间房，用电脑名区分比全都叫“房主的房间”清楚
-        var baseName = Environment.MachineName;
-        const string suffix = "的房间";
-        // 房间名也有 64 字节上限，先把前缀截到放得下后缀的长度
-        var prefixBytes = DiscoveryProtocol.TruncateUtf8(
-            baseName,
-            DiscoveryProtocol.MaxNameBytes - Encoding.UTF8.GetByteCount(suffix));
-        return Encoding.UTF8.GetString(prefixBytes) + suffix;
+        var fullName = Localization.Format("room.defaultName", Environment.MachineName);
+        // 房间名有 64 字节上限，电脑名很短，直接整体截断即可
+        return Encoding.UTF8.GetString(DiscoveryProtocol.TruncateUtf8(fullName, DiscoveryProtocol.MaxNameBytes));
     }
 
     void OnDestroy()

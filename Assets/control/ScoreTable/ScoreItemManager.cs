@@ -24,7 +24,9 @@ public class ScoreItemManager
         rankLabel.EnableInClassList("rank--3", rank == 3);
 
         var name = data.name.ToString();
-        element.Q<Label>("name").text = string.IsNullOrEmpty(name) ? $"玩家 {data.clientId}" : name;
+        element.Q<Label>("name").text = string.IsNullOrEmpty(name)
+            ? Localization.Format("score.playerFallback", data.clientId)
+            : name;
 
         element.Q<Label>("kills").text = data.kills.ToString();
         element.Q<Label>("deaths").text = data.deaths.ToString();

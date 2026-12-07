@@ -60,12 +60,12 @@ public class RoomBrowser : MonoBehaviour
         if (channel.Start(DiscoveryProtocol.DefaultPort, DiscoveryProtocol.DefaultMulticastAddress))
         {
             ProbeNow();
-            SetHint("正在搜索附近的房间…");
+            SetHint(Localization.Get("join.searching"));
         }
         else
         {
             discoveryUnavailable = true;
-            SetHint("无法搜索局域网房间，请手动填写房主地址", true);
+            SetHint(Localization.Get("join.discoveryUnavailable"), true);
         }
     }
 
@@ -150,8 +150,8 @@ public class RoomBrowser : MonoBehaviour
         if (discoveryUnavailable) return;
 
         SetHint(view.Count == 0
-            ? "正在搜索附近的房间…也可以直接填写地址"
-            : $"找到 {view.Count} 个房间，点击即可填入地址");
+            ? Localization.Get("join.searchingOrManual")
+            : Localization.FormatCount("join.roomsFound", view.Count));
     }
 
     static int CompareRooms(DiscoveredRoom a, DiscoveredRoom b)
@@ -200,15 +200,17 @@ public class RoomBrowser : MonoBehaviour
         element.userData = room;
 
         var roomName = room.Info.roomName;
-        if (string.IsNullOrEmpty(roomName)) roomName = "未命名房间";
+        if (string.IsNullOrEmpty(roomName)) roomName = Localization.Get("join.unnamedRoom");
         element.Q<Label>("roomName").text = roomName;
 
         var hostName = room.Info.hostName;
-        if (string.IsNullOrEmpty(hostName)) hostName = "未知房主";
+        if (string.IsNullOrEmpty(hostName)) hostName = Localization.Get("join.unknownHost");
         element.Q<Label>("hostName").text = hostName;
 
-        element.Q<Label>("roomPlayers").text = $"{room.Info.players} 人";
-        element.Q<Label>("roomState").text = room.Info.inGame ? "游戏中" : "大厅";
+        element.Q<Label>("roomPlayers").text = Localization.FormatCount("join.roomPlayers", room.Info.players);
+        element.Q<Label>("roomState").text = room.Info.inGame
+            ? Localization.Get("join.roomInGame")
+            : Localization.Get("join.roomLobby");
         element.EnableInClassList("room-row--in-game", room.Info.inGame);
     }
 
