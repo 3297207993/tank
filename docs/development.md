@@ -130,7 +130,7 @@ Gizmos 只在服务器进程里有意义。
 
 ## 美术资源
 
-坦克车身和炮塔的贴图由 `Tools/tank_art/gen_tank_art.py` 生成。画布尺寸、朝向、缩放、碰撞体对应的约定都写在 [Tools/tank_art/README.md](../Tools/tank_art/README.md)，改图前先读那份文档。
+坦克车身和炮塔的贴图由 `Tools/tank_art/gen_tank_art.py` 生成；坦克爆炸的粒子贴图由 `Tools/tank_art/gen_explosion_art.py` 生成，粒子系统分层与参数在 `Assets/game_obj/tank/Explore.prefab`。画布尺寸、朝向、缩放、碰撞体对应的约定都写在 [Tools/tank_art/README.md](../Tools/tank_art/README.md)，改图前先读那份文档。
 
 ## 测试
 

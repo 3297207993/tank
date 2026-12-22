@@ -66,3 +66,24 @@ python gen_wall_art.py --out out/wall.png
 - 墙身宽 0.2 单位，与 `BoxCollider2D` 的 0.2×3 碰撞体一致；外晕只是视觉效果，不改变碰撞
 - 水平墙是同一张图旋转 90°，所以外晕和两侧高光做成左右对称，不烘焙方向性阴影
 - 导入设置：Sprite（Single）、PPU 200、Max Size 1024、Trilinear、开启 Mip Maps、关闭压缩；`.meta` 的 GUID 被 `roadblock.prefab` 引用，不能随意更换
+
+## 爆炸粒子贴图
+
+`gen_explosion_art.py` 生成 `Assets/game_obj/tank/explosion/` 下的 4 张粒子贴图，供 `Assets/game_obj/tank/Explore.prefab` 使用：
+
+- `explosion_puff.png`：云团状柔边圆块，用于火球和烟雾
+- `explosion_glow.png`：柔和径向光点，用于中心闪光和火花
+- `explosion_ring.png`：细圆环，用于扩散冲击波
+- `explosion_shard.png`：不规则金属碎片，用于飞溅残骸
+
+```bash
+python gen_explosion_art.py            # 直接写入 Assets/game_obj/tank/explosion/
+python gen_explosion_art.py --out out/explosion
+```
+
+约定（改图前先看）：
+
+- 贴图只保存白色 + Alpha 的形状，颜色全部由粒子系统（顶点色）染出来：琥珀 `#f2b545` / 橙红火球、深蓝灰 `#1b2230` 烟雾与碎片，和坦克、墙壁配色一致
+- 每个 PNG 旁边有同名 `.mat`（内置 `Sprites/Default`），`.prefab` 通过材质引用贴图；覆盖 PNG 时保留同名 `.meta` 和 GUID
+- 导入设置：Default（不切成 Sprite）、关闭压缩、Clamp、无 Mip Maps、开启 Alpha Is Transparency
+- 特效由 6 个粒子系统叠成，调整颜色曲线、大小、速度、寿命和排序层级都在 `Explore.prefab` 里：`Flash`（闪光）→ `Shockwave`（冲击波）→ `Smoke`（烟雾）→ `Fireball`（火球）→ `Debris`（碎片）→ `Sparks`（火花），最长粒子寿命约 1.1 秒，根节点 `SelfDestroy.destroyTime` 为 1.6 秒
