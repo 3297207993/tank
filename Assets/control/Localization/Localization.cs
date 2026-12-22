@@ -158,8 +158,15 @@ public static class Localization
 
         // 设置
         { "settings.title", "设置" },
-        { "settings.subtitle", "调整操作方式，设置会自动保存" },
+        { "settings.subtitle", "调整按键、声音和画面，设置会自动保存" },
         { "settings.controls", "按键设置" },
+        { "settings.audio", "声音" },
+        { "settings.volume", "主音量" },
+        { "settings.display", "显示" },
+        { "settings.resolution", "分辨率" },
+        { "settings.displayMode", "显示模式" },
+        { "settings.windowed", "窗口" },
+        { "settings.fullscreen", "全屏" },
         { "settings.action.forward", "前进" },
         { "settings.action.backward", "后退" },
         { "settings.action.turnLeft", "车身左转" },
@@ -254,8 +261,15 @@ public static class Localization
 
         // Settings
         { "settings.title", "Settings" },
-        { "settings.subtitle", "Customize controls. Changes are saved automatically" },
+        { "settings.subtitle", "Customize controls, sound and display. Changes are saved automatically" },
         { "settings.controls", "Key Bindings" },
+        { "settings.audio", "Sound" },
+        { "settings.volume", "Master Volume" },
+        { "settings.display", "Display" },
+        { "settings.resolution", "Resolution" },
+        { "settings.displayMode", "Display Mode" },
+        { "settings.windowed", "Windowed" },
+        { "settings.fullscreen", "Fullscreen" },
         { "settings.action.forward", "Move Forward" },
         { "settings.action.backward", "Move Backward" },
         { "settings.action.turnLeft", "Turn Left" },

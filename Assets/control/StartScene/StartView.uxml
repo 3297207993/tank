@@ -11,16 +11,49 @@
             <ui:VisualElement name="languageOptions" class="start-language-options" />
             <ui:Button name="quit" text="退出" parse-escape-sequences="true" class="start-link start-link--quiet" />
         </ui:VisualElement>
-        <!-- 设置面板：全屏浮层 + 居中卡片，默认隐藏，后续其他设置也往卡片里加 -->
+        <!-- 设置面板：全屏浮层 + 居中卡片，默认隐藏，打开时加 is-open -->
         <ui:VisualElement name="settingsOverlay" class="settings-overlay" focusable="true">
             <ui:VisualElement name="settingsCard" class="tk-card settings-card">
                 <ui:Label name="settingsTitle" text="设置" class="tk-title settings-title" />
-                <ui:Label name="settingsSubtitle" text="调整操作方式，设置会自动保存" class="tk-subtitle settings-subtitle" />
-                <ui:Label name="controlsTitle" text="按键设置" class="settings-section-title" />
-                <ui:VisualElement name="bindingRows" class="settings-rows" />
-                <ui:Label name="settingsHint" text="点击右侧按键后按下新键，Esc 取消" class="settings-hint" />
+                <ui:Label name="settingsSubtitle" text="调整按键、声音和画面，设置会自动保存" class="tk-subtitle settings-subtitle" />
+                <ui:VisualElement class="settings-columns">
+                    <!-- 左列：按键设置 -->
+                    <ui:VisualElement class="settings-column settings-column--controls">
+                        <ui:Label name="controlsTitle" text="按键设置" class="settings-section-title" />
+                        <ui:VisualElement name="bindingRows" class="settings-rows" />
+                        <ui:Label name="settingsHint" text="点击右侧按键后按下新键，Esc 取消" class="settings-hint" />
+                    </ui:VisualElement>
+                    <!-- 右列：声音 + 显示 -->
+                    <ui:VisualElement class="settings-column settings-column--general">
+                        <ui:Label name="audioTitle" text="声音" class="settings-section-title" />
+                        <ui:VisualElement class="settings-rows">
+                            <ui:VisualElement class="settings-row">
+                                <ui:Label name="volumeLabel" text="主音量" class="settings-row-label" />
+                                <ui:VisualElement class="settings-volume">
+                                    <ui:Slider name="volumeSlider" class="settings-slider" focusable="false" />
+                                    <ui:Label name="volumeValue" text="100%" class="settings-value" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:Label name="displayTitle" text="显示" class="settings-section-title settings-section-title--spaced" />
+                        <ui:VisualElement class="settings-rows">
+                            <ui:VisualElement class="settings-row">
+                                <ui:Label name="resolutionLabel" text="分辨率" class="settings-row-label" />
+                                <ui:VisualElement class="settings-stepper">
+                                    <ui:Button name="resolutionPrev" text="&lt;" class="settings-step-btn" />
+                                    <ui:Label name="resolutionValue" text="1920 × 1080" class="settings-step-value" />
+                                    <ui:Button name="resolutionNext" text="&gt;" class="settings-step-btn" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:VisualElement class="settings-row">
+                                <ui:Label name="displayModeLabel" text="显示模式" class="settings-row-label" />
+                                <ui:Button name="fullscreenToggle" text="窗口" class="settings-key-btn settings-toggle-btn" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
                 <ui:VisualElement class="settings-actions">
-                    <ui:Button name="resetBindings" text="恢复默认" class="tk-btn tk-btn--ghost settings-btn" />
+                    <ui:Button name="resetSettings" text="恢复默认" class="tk-btn tk-btn--ghost settings-btn" />
                     <ui:Button name="closeSettings" text="返回" class="tk-btn tk-btn--primary settings-btn" />
                 </ui:VisualElement>
             </ui:VisualElement>

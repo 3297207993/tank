@@ -124,9 +124,29 @@
 }
 
 .settings-card {
-    width: 560px;
+    width: 920px;
     padding: 24px 38px 20px 38px;
     background-color: rgba(13, 23, 39, 0.96);
+}
+
+/* 卡片内容分两列：左边按键设置，右边声音和显示 */
+.settings-columns {
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: flex-start;
+}
+
+.settings-column {
+    flex-direction: column;
+}
+
+.settings-column--controls {
+    width: 390px;
+    margin-right: 44px;
+}
+
+.settings-column--general {
+    flex-grow: 1;
 }
 
 .settings-title {
@@ -144,6 +164,11 @@
     font-size: 22px;
     color: rgb(250, 205, 120);
     margin-bottom: 6px;
+}
+
+/* 右列里“显示”标题和上面的音量行拉开一点距离 */
+.settings-section-title--spaced {
+    margin-top: 16px;
 }
 
 .settings-rows {
@@ -191,6 +216,106 @@
     background-color: rgba(242, 181, 68, 0.16);
     border-color: rgb(242, 181, 68);
     color: rgb(250, 205, 120);
+}
+
+/* 主音量：滑块 + 百分比 */
+.settings-volume {
+    flex-direction: row;
+    align-items: center;
+}
+
+.settings-slider.unity-base-slider--horizontal {
+    width: 200px;
+    height: 30px;
+    min-height: 30px;
+    margin: 0;
+}
+
+.settings-slider .unity-base-slider__input {
+    height: 30px;
+}
+
+.settings-slider .unity-base-slider__tracker {
+    top: 50%;
+    height: 6px;
+    margin-top: -3px;
+    border-width: 0;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+.settings-slider .unity-base-slider__tracker:hover {
+    background-color: rgba(255, 255, 255, 0.22);
+}
+
+.settings-slider .unity-base-slider__dragger {
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    margin-top: -8px;
+    border-width: 0;
+    border-radius: 8px;
+    background-color: rgb(242, 181, 68);
+}
+
+.settings-slider .unity-base-slider__dragger:hover {
+    background-color: rgb(250, 205, 120);
+}
+
+.settings-slider .unity-base-slider__dragger-border {
+    display: none;
+}
+
+.settings-value {
+    width: 64px;
+    font-size: 18px;
+    color: rgba(244, 239, 228, 0.82);
+    -unity-text-align: middle-right;
+}
+
+/* 分辨率切换：< 1920 × 1080 > */
+.settings-stepper {
+    flex-direction: row;
+    align-items: center;
+}
+
+.settings-step-btn {
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    padding: 0;
+    border-width: 1px;
+    border-radius: 8px;
+    border-color: rgba(255, 255, 255, 0.16);
+    background-color: rgba(255, 255, 255, 0.06);
+    color: rgb(244, 239, 228);
+    font-size: 20px;
+    -unity-text-align: middle-center;
+    transition-property: background-color, border-color, color;
+    transition-duration: 0.12s;
+}
+
+.settings-step-btn:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    border-color: rgba(250, 205, 120, 0.55);
+    color: rgb(250, 205, 120);
+}
+
+.settings-step-btn:active {
+    background-color: rgba(255, 255, 255, 0.20);
+}
+
+.settings-step-btn:disabled {
+    background-color: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.08);
+    color: rgba(244, 239, 228, 0.25);
+}
+
+.settings-step-value {
+    width: 140px;
+    font-size: 20px;
+    color: rgb(244, 239, 228);
+    -unity-text-align: middle-center;
 }
 
 .settings-hint {

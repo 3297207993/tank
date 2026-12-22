@@ -113,7 +113,7 @@ Gizmos 只在服务器进程里有意义。
 | `Assets/control/ClientConnection/` | 房间列表、地址表单、DNS、连接 |
 | `Assets/control/HostConnectionView/` | 大厅、玩家列表、踢人、加电脑 |
 | `Assets/control/ScoreTable/` | 计分板 |
-| `Assets/control/Settings/` | 按键绑定（`InputBindings`，PlayerPrefs 持久化） |
+| `Assets/control/Settings/` | 按键绑定（`InputBindings`）、音量（`SoundSettings`）、分辨率与全屏（`DisplaySettings`），均存 PlayerPrefs |
 | `Assets/control/Network/` | `HostController`、`ServerAddress`、局域网房间发现 |
 | `Assets/control/HostViewManager/` | 顶部栏按钮 |
 | `Assets/control/style/` | 公共 USS |

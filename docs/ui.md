@@ -41,29 +41,38 @@
 ### 设置面板
 
 ```text
-┌──────────────────────────────┐
-│ 设置                         │
-│ 调整操作方式，设置会自动保存 │
-│ 按键设置                     │
-│ 前进              [ W ]      │
-│ 后退              [ S ]      │
-│ 车身左转          [ A ]      │
-│ 车身右转          [ D ]      │
-│ 炮塔左转          [ , ]      │
-│ 炮塔右转          [ . ]      │
-│ 开火              [ 空格 ]   │
-│ 点击右侧按键后按下新键…      │
-│ [恢复默认]          [返回]   │
-└──────────────────────────────┘
+┌──────────────────────────────────────────────────────┐
+│ 设置                                                 │
+│ 调整按键、声音和画面，设置会自动保存                 │
+│ 按键设置                声音                         │
+│ 前进         [ W ]      主音量   ──────●──     80%   │
+│ 后退         [ S ]                                   │
+│ 车身左转     [ A ]      显示                         │
+│ 车身右转     [ D ]      分辨率  [<] 1920 × 1080 [>]  │
+│ 炮塔左转     [ , ]      显示模式         [ 窗口 ]    │
+│ 炮塔右转     [ . ]                                   │
+│ 开火         [ 空格 ]                                │
+│ 点击右侧按键后按下新键，Esc 取消                     │
+│ [恢复默认]                                    [返回] │
+└──────────────────────────────────────────────────────┘
 ```
 
-- 设置面板和主菜单共用 `StartView.uxml`：`settingsOverlay` 是全屏遮罩，`settingsCard` 是居中卡片，默认 `display: none`，打开时加 `is-open`。
-- 按键行由 `StartViewManager.BuildBindingRows()` 按 `InputBindings.Actions` 动态生成，新增操作只需在 `GameAction` 枚举和 `InputBindings.DefaultKeys` 里补一项，再补一条本地化文案并登记到 `StartViewManager.ActionTextKeys`。
-- 点击某行的按键按钮进入“等待新按键”状态，下一帧开始监听；再按一次 `Esc` 取消，按其他键立即改绑。
-- 新键已被另一个操作占用时，两个操作自动交换按键，保证一键只触发一个操作；`Esc` 和 `None` 不能绑定。
-- “恢复默认”把所有操作恢复成 `W / S / A / D / , / . / 空格`。
-- 绑定结果通过 `InputBindings` 读写 `PlayerPrefs`（`tank.input.<操作名>`），游戏内 `TankController` 直接调用 `InputBindings.IsHeld` / `WasPressedThisFrame`。
-- 设置打开时主菜单按钮会临时设为不可聚焦，面板按钮也不参与键盘焦点，避免改绑空格/回车时误触按钮。
+- 设置面板和主菜单共用 `StartView.uxml`：`settingsOverlay` 是全屏遮罩，`settingsCard` 是居中卡片，默认 `display: none`，打开时加 `is-open`。卡片分两列：左边按键设置，右边声音和显示。
+- **按键设置**：
+  - 按键行由 `StartViewManager.BuildBindingRows()` 按 `InputBindings.Actions` 动态生成，新增操作只需在 `GameAction` 枚举和 `InputBindings.DefaultKeys` 里补一项，再补一条本地化文案并登记到 `StartViewManager.ActionTextKeys`。
+  - 点击某行的按键按钮进入“等待新按键”状态，下一帧开始监听；再按一次 `Esc` 取消，按其他键立即改绑。
+  - 新键已被另一个操作占用时，两个操作自动交换按键，保证一键只触发一个操作；`Esc` 和 `None` 不能绑定。
+  - 绑定结果通过 `InputBindings` 读写 `PlayerPrefs`（`tank.input.<操作名>`），游戏内 `TankController` 直接调用 `InputBindings.IsHeld` / `WasPressedThisFrame`。
+- **声音**：
+  - `volumeSlider` 调整主音量（0~100%，右侧显示百分比），换算成 0~1 后立即写入 `AudioListener.volume`，影响游戏里所有声音。
+  - `SoundSettings` 把百分比存到 `PlayerPrefs`（`tank.sound.volume`），默认 100%；启动时通过 `RuntimeInitializeOnLoadMethod` 自动读取并应用，其他场景直接进入 Play 也会生效。
+- **显示**：
+  - 分辨率左右箭头调用 `DisplaySettings.SelectPreviousResolution()` / `SelectNextResolution()` 在可选列表里循环切换；列表来自 `Screen.resolutions`，按宽高去重并从小到大排序，同时保证包含当前窗口分辨率。
+  - `fullscreenToggle` 在“窗口”和“全屏”之间切换：窗口模式调用 `Screen.SetResolution(w, h, FullScreenMode.Windowed)`，全屏模式用 `FullScreenMode.ExclusiveFullScreen` 并切到所选分辨率。
+  - `DisplaySettings` 把宽、高、是否全屏存到 `PlayerPrefs`（`tank.display.width` / `tank.display.height` / `tank.display.fullscreen`），默认窗口模式（与构建配置一致）；第一次启动没有存档时以当前窗口大小为准，换了显示器后不在列表里的旧分辨率会回退到最接近的一项。
+  - 改动立即保存并应用；启动时同样自动读取并应用。编辑器里 `Screen.SetResolution` 不会改 Game 视图尺寸，实际窗口效果以构建包为准。
+- “恢复默认”同时恢复三部分：所有按键回到 `W / S / A / D / , / . / 空格`，主音量回到 100%，显示回到窗口模式 + 最接近 1920 × 1080 的可选分辨率。
+- 设置打开时主菜单按钮会临时设为不可聚焦，面板里的按钮和滑块也不参与键盘焦点，避免改绑空格/回车时误触。
 - 点“返回”、按 `Esc` 或点遮罩空白处关闭设置。
 
 ### 封面背景

@@ -30,7 +30,7 @@ public class StartViewManager : MonoBehaviour
     Button settingsButton;
     VisualElement settingsOverlay;
     Button closeSettingsButton;
-    Button resetBindingsButton;
+    Button resetSettingsButton;
     Label settingsTitle;
     Label settingsSubtitle;
     Label controlsTitle;
@@ -38,6 +38,18 @@ public class StartViewManager : MonoBehaviour
     VisualElement bindingRows;
     readonly Dictionary<GameAction, Label> bindingLabels = new Dictionary<GameAction, Label>();
     readonly Dictionary<GameAction, Button> bindingButtons = new Dictionary<GameAction, Button>();
+
+    Label audioTitle;
+    Label volumeLabel;
+    Slider volumeSlider;
+    Label volumeValue;
+    Label displayTitle;
+    Label resolutionLabel;
+    Label resolutionValue;
+    Button resolutionPrevButton;
+    Button resolutionNextButton;
+    Label displayModeLabel;
+    Button fullscreenToggleButton;
 
     GameAction? capturingAction;
     int captureStartFrame;
@@ -54,16 +66,35 @@ public class StartViewManager : MonoBehaviour
         settingsButton = root.Q<Button>("settings");
         settingsOverlay = root.Q<VisualElement>("settingsOverlay");
         closeSettingsButton = root.Q<Button>("closeSettings");
-        resetBindingsButton = root.Q<Button>("resetBindings");
+        resetSettingsButton = root.Q<Button>("resetSettings");
         settingsTitle = root.Q<Label>("settingsTitle");
         settingsSubtitle = root.Q<Label>("settingsSubtitle");
         controlsTitle = root.Q<Label>("controlsTitle");
         settingsHint = root.Q<Label>("settingsHint");
         bindingRows = root.Q<VisualElement>("bindingRows");
+        audioTitle = root.Q<Label>("audioTitle");
+        volumeLabel = root.Q<Label>("volumeLabel");
+        volumeSlider = root.Q<Slider>("volumeSlider");
+        volumeValue = root.Q<Label>("volumeValue");
+        displayTitle = root.Q<Label>("displayTitle");
+        resolutionLabel = root.Q<Label>("resolutionLabel");
+        resolutionValue = root.Q<Label>("resolutionValue");
+        resolutionPrevButton = root.Q<Button>("resolutionPrev");
+        resolutionNextButton = root.Q<Button>("resolutionNext");
+        displayModeLabel = root.Q<Label>("displayModeLabel");
+        fullscreenToggleButton = root.Q<Button>("fullscreenToggle");
 
-        //设置面板里的按钮不参与键盘焦点，避免改绑按键时被空格/回车误触
+        //设置面板里的按钮和滑块不参与键盘焦点，避免改绑按键时被空格/方向键误触
         closeSettingsButton.focusable = false;
-        resetBindingsButton.focusable = false;
+        resetSettingsButton.focusable = false;
+        resolutionPrevButton.focusable = false;
+        resolutionNextButton.focusable = false;
+        fullscreenToggleButton.focusable = false;
+
+        volumeSlider.lowValue = SoundSettings.MinVolumePercent;
+        volumeSlider.highValue = SoundSettings.MaxVolumePercent;
+        volumeSlider.SetValueWithoutNotify(SoundSettings.VolumePercent);
+        volumeSlider.RegisterValueChangedCallback(OnVolumeSliderChanged);
 
         BuildLanguageOptions();
         BuildBindingRows();
@@ -74,7 +105,22 @@ public class StartViewManager : MonoBehaviour
         languageButton.clicked += ToggleLanguageOptions;
         settingsButton.clicked += OpenSettings;
         closeSettingsButton.clicked += CloseSettings;
-        resetBindingsButton.clicked += ResetBindings;
+        resetSettingsButton.clicked += ResetSettings;
+        resolutionPrevButton.clicked += () =>
+        {
+            DisplaySettings.SelectPreviousResolution();
+            RefreshDisplayRows();
+        };
+        resolutionNextButton.clicked += () =>
+        {
+            DisplaySettings.SelectNextResolution();
+            RefreshDisplayRows();
+        };
+        fullscreenToggleButton.clicked += () =>
+        {
+            DisplaySettings.SetFullscreen(!DisplaySettings.Fullscreen);
+            RefreshDisplayRows();
+        };
         //点遮罩空白处也能退出设置
         settingsOverlay.RegisterCallback<ClickEvent>(evt =>
         {
@@ -207,11 +253,21 @@ public class StartViewManager : MonoBehaviour
         settingsButton.focusable = focusable;
     }
 
-    void ResetBindings()
+    void ResetSettings()
     {
         StopCapture();
         InputBindings.ResetToDefaults();
+        SoundSettings.ResetToDefaults();
+        DisplaySettings.ResetToDefaults();
         RefreshBindingRows();
+        RefreshVolumeRow();
+        RefreshDisplayRows();
+    }
+
+    void OnVolumeSliderChanged(ChangeEvent<float> evt)
+    {
+        SoundSettings.SetVolumePercent(Mathf.RoundToInt(evt.newValue));
+        RefreshVolumeRow();
     }
 
     void BeginCapture(GameAction action)
@@ -240,8 +296,13 @@ public class StartViewManager : MonoBehaviour
         settingsTitle.text = Localization.Get("settings.title");
         settingsSubtitle.text = Localization.Get("settings.subtitle");
         controlsTitle.text = Localization.Get("settings.controls");
-        resetBindingsButton.text = Localization.Get("settings.reset");
+        resetSettingsButton.text = Localization.Get("settings.reset");
         closeSettingsButton.text = Localization.Get("settings.back");
+        audioTitle.text = Localization.Get("settings.audio");
+        volumeLabel.text = Localization.Get("settings.volume");
+        displayTitle.text = Localization.Get("settings.display");
+        resolutionLabel.text = Localization.Get("settings.resolution");
+        displayModeLabel.text = Localization.Get("settings.displayMode");
 
         foreach (var pair in bindingLabels)
         {
@@ -251,6 +312,8 @@ public class StartViewManager : MonoBehaviour
         }
 
         RefreshBindingRows();
+        RefreshVolumeRow();
+        RefreshDisplayRows();
 
         foreach (var option in languageOptions.Children())
         {
@@ -273,6 +336,27 @@ public class StartViewManager : MonoBehaviour
         settingsHint.text = Localization.Get(capturingAction.HasValue
             ? "settings.capturingHint"
             : "settings.hint");
+    }
+
+    void RefreshVolumeRow()
+    {
+        int percent = SoundSettings.VolumePercent;
+        if (!Mathf.Approximately(volumeSlider.value, percent))
+            volumeSlider.SetValueWithoutNotify(percent);
+        volumeValue.text = percent + "%";
+    }
+
+    void RefreshDisplayRows()
+    {
+        resolutionValue.text = DisplaySettings.Resolution.ToString();
+        fullscreenToggleButton.text = Localization.Get(DisplaySettings.Fullscreen
+            ? "settings.fullscreen"
+            : "settings.windowed");
+
+        //只有一种分辨率时左右箭头没有意义，置灰
+        bool canSwitch = DisplaySettings.AvailableResolutions.Count > 1;
+        resolutionPrevButton.SetEnabled(canSwitch);
+        resolutionNextButton.SetEnabled(canSwitch);
     }
 
     //把 KeyCode 转成界面上的短名字，常见按键比 ToString 更直观
