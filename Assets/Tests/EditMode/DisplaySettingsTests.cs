@@ -115,30 +115,30 @@ public class DisplaySettingsTests
     }
 
     [Test]
-    public void SelectNextAndPreviousResolution_WrapAround()
+    public void SetResolution_SelectsAvailableResolution()
     {
         var list = new List<DisplayResolution>(DisplaySettings.AvailableResolutions);
         if (list.Count < 2) Assert.Inconclusive("需要至少两个可选分辨率");
 
-        DisplaySettings.SetResolution(list[list.Count - 1]);
-        DisplaySettings.SelectNextResolution();
-        Assert.AreEqual(list[0], DisplaySettings.Resolution);
-
-        DisplaySettings.SelectPreviousResolution();
-        Assert.AreEqual(list[list.Count - 1], DisplaySettings.Resolution);
+        var target = list[0].Equals(DisplaySettings.Resolution) ? list[1] : list[0];
+        DisplaySettings.SetResolution(target);
+        Assert.AreEqual(target, DisplaySettings.Resolution);
     }
 
     [Test]
     public void ResetToDefaults_UsesWindowedAndClosestTo1920x1080()
     {
         DisplaySettings.SetFullscreen(true);
-        if (DisplaySettings.AvailableResolutions.Count > 1)
-            DisplaySettings.SelectPreviousResolution();
+        var list = new List<DisplayResolution>(DisplaySettings.AvailableResolutions);
+        if (list.Count > 1)
+        {
+            var other = list[list.Count - 1].Equals(DisplaySettings.Resolution) ? list[0] : list[list.Count - 1];
+            DisplaySettings.SetResolution(other);
+        }
 
         DisplaySettings.ResetToDefaults();
 
         Assert.IsFalse(DisplaySettings.Fullscreen);
-        var list = new List<DisplayResolution>(DisplaySettings.AvailableResolutions);
         int expected = DisplaySettings.FindClosestIndex(list, new DisplayResolution(1920, 1080));
         Assert.AreEqual(list[expected], DisplaySettings.Resolution);
     }

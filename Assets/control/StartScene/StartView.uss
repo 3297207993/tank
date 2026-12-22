@@ -273,49 +273,62 @@
     -unity-text-align: middle-right;
 }
 
-/* 分辨率切换：< 1920 × 1080 > */
-.settings-stepper {
-    flex-direction: row;
-    align-items: center;
+/* 分辨率下拉框：按钮 + 绝对定位的选项列表，列表在打开时由脚本对齐到按钮下方 */
+.settings-dropdown-toggle {
+    width: 180px;
 }
 
-.settings-step-btn {
-    width: 36px;
-    height: 36px;
-    margin: 0;
-    padding: 0;
-    border-width: 1px;
-    border-radius: 8px;
-    border-color: rgba(255, 255, 255, 0.16);
-    background-color: rgba(255, 255, 255, 0.06);
-    color: rgb(244, 239, 228);
-    font-size: 20px;
-    -unity-text-align: middle-center;
-    transition-property: background-color, border-color, color;
-    transition-duration: 0.12s;
-}
-
-.settings-step-btn:hover {
+.settings-key-btn.is-open {
     background-color: rgba(255, 255, 255, 0.12);
     border-color: rgba(250, 205, 120, 0.55);
     color: rgb(250, 205, 120);
 }
 
-.settings-step-btn:active {
-    background-color: rgba(255, 255, 255, 0.20);
+.settings-dropdown-options {
+    position: absolute;
+    display: none;
+    width: 180px;
+    max-height: 200px;
+    padding: 4px;
+    border-width: 1px;
+    border-radius: 8px;
+    border-color: rgba(255, 255, 255, 0.16);
+    background-color: rgb(13, 23, 39);
 }
 
-.settings-step-btn:disabled {
-    background-color: rgba(255, 255, 255, 0.03);
-    border-color: rgba(255, 255, 255, 0.08);
-    color: rgba(244, 239, 228, 0.25);
+.settings-dropdown-options.is-open {
+    display: flex;
 }
 
-.settings-step-value {
-    width: 140px;
-    font-size: 20px;
-    color: rgb(244, 239, 228);
+.settings-option {
+    flex-shrink: 0;
+    height: 32px;
+    margin: 0 0 2px 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: 6px;
+    background-color: transparent;
+    background-image: none;
+    color: rgba(244, 239, 228, 0.82);
+    font-size: 18px;
     -unity-text-align: middle-center;
+    transition-property: background-color, color;
+    transition-duration: 0.12s;
+}
+
+.settings-option:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: rgb(250, 205, 120);
+}
+
+.settings-option.is-selected {
+    background-color: rgba(242, 181, 68, 0.16);
+    color: rgb(242, 181, 68);
+}
+
+.settings-option.is-selected:hover {
+    background-color: rgba(242, 181, 68, 0.24);
+    color: rgb(250, 205, 120);
 }
 
 .settings-hint {

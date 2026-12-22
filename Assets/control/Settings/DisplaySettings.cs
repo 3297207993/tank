@@ -99,16 +99,6 @@ public static class DisplaySettings
         Apply();
     }
 
-    public static void SelectNextResolution()
-    {
-        StepResolution(1);
-    }
-
-    public static void SelectPreviousResolution()
-    {
-        StepResolution(-1);
-    }
-
     /// <summary>切换窗口 / 全屏并立即应用。</summary>
     public static void SetFullscreen(bool value)
     {
@@ -193,17 +183,6 @@ public static class DisplaySettings
     {
         int result = a.width.CompareTo(b.width);
         return result != 0 ? result : a.height.CompareTo(b.height);
-    }
-
-    static void StepResolution(int step)
-    {
-        EnsureInitialized();
-        if (availableResolutions.Count <= 1) return;
-
-        int index = availableResolutions.IndexOf(resolution);
-        if (index < 0) index = FindClosestIndex(availableResolutions, resolution);
-        index = (index + step + availableResolutions.Count) % availableResolutions.Count;
-        SetResolution(availableResolutions[index]);
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]

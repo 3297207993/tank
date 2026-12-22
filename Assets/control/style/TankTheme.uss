@@ -121,27 +121,44 @@
     border-color: rgba(255, 255, 255, 0.08);
 }
 
-/* ListView / ScrollView 自带的滚动条：改成细的暖白滑块，去掉白色箭头按钮 */
+/* ListView / ScrollView 自带的滚动条：外层 Scroller 当半透明轨道，只显示一根细的暖白滑块，去掉白色箭头按钮。
+   2022.3 的 Scroller 滑块本身是一个竖向 Slider（unity-scroller__slider），
+   真正的滑块在它内部的 dragger 上；中间几层都要清成透明，否则会叠出多段颜色。 */
 .unity-scroll-view__vertical-scroller {
     width: 8px;
-    background-color: rgba(255, 255, 255, 0.04);
+    background-color: rgba(255, 255, 255, 0.06);
     border-radius: 4px;
 }
 
-.unity-scroller__slider {
-    background-color: rgba(244, 239, 228, 0.28);
-    border-radius: 4px;
-}
-
-/* 主题里滑块的默认最小宽度比滚动条还宽，会露在轨道外面 */
 .unity-scroller--vertical .unity-scroller__slider {
+    width: 8px;
+    min-width: 8px;
+    max-width: 8px;
+    margin: 0;
+    padding: 0;
+    background-color: transparent;
+    border-width: 0;
+    border-radius: 0;
+}
+
+.unity-scroller--vertical .unity-scroller__slider .unity-base-slider__tracker {
+    background-color: transparent;
+    border-width: 0;
+}
+
+.unity-scroller--vertical .unity-scroller__slider .unity-base-slider__dragger {
+    left: 1px;
     width: 6px;
     min-width: 6px;
     max-width: 6px;
+    margin: 0;
+    border-width: 0;
+    border-radius: 3px;
+    background-color: rgba(244, 239, 228, 0.32);
 }
 
-.unity-scroller__slider:hover {
-    background-color: rgba(244, 239, 228, 0.45);
+.unity-scroller--vertical .unity-scroller__slider:hover .unity-base-slider__dragger {
+    background-color: rgba(244, 239, 228, 0.5);
 }
 
 .unity-scroller__low-button,

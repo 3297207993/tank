@@ -39,17 +39,15 @@
                         <ui:VisualElement class="settings-rows">
                             <ui:VisualElement class="settings-row">
                                 <ui:Label name="resolutionLabel" text="分辨率" class="settings-row-label" />
-                                <ui:VisualElement class="settings-stepper">
-                                    <ui:Button name="resolutionPrev" text="&lt;" class="settings-step-btn" />
-                                    <ui:Label name="resolutionValue" text="1920 × 1080" class="settings-step-value" />
-                                    <ui:Button name="resolutionNext" text="&gt;" class="settings-step-btn" />
-                                </ui:VisualElement>
+                                <ui:Button name="resolutionDropdown" text="1920 × 1080 ▼" class="settings-key-btn settings-dropdown-toggle" />
                             </ui:VisualElement>
                             <ui:VisualElement class="settings-row">
                                 <ui:Label name="displayModeLabel" text="显示模式" class="settings-row-label" />
                                 <ui:Button name="fullscreenToggle" text="窗口" class="settings-key-btn settings-toggle-btn" />
                             </ui:VisualElement>
                         </ui:VisualElement>
+                        <!-- 分辨率下拉列表：打开时按按钮位置绝对定位，并置于右列最上层 -->
+                        <ui:ScrollView name="resolutionOptions" class="settings-dropdown-options" />
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement class="settings-actions">

@@ -21,6 +21,9 @@ public class StartViewManager : MonoBehaviour
     //等待改绑时逐帧检查的按键列表，Esc 留给取消，不参与改绑
     static readonly KeyCode[] BindableKeys = BuildBindableKeys();
 
+    //分辨率下拉按钮上的箭头，字形已烘进回退字体
+    const string DropdownArrow = "▼";
+
     Button newRoomButton;
     Button joinRoomButton;
     Button quitButton;
@@ -45,9 +48,9 @@ public class StartViewManager : MonoBehaviour
     Label volumeValue;
     Label displayTitle;
     Label resolutionLabel;
-    Label resolutionValue;
-    Button resolutionPrevButton;
-    Button resolutionNextButton;
+    Button resolutionDropdownButton;
+    ScrollView resolutionOptions;
+    readonly Dictionary<DisplayResolution, Button> resolutionOptionButtons = new Dictionary<DisplayResolution, Button>();
     Label displayModeLabel;
     Button fullscreenToggleButton;
 
@@ -78,18 +81,27 @@ public class StartViewManager : MonoBehaviour
         volumeValue = root.Q<Label>("volumeValue");
         displayTitle = root.Q<Label>("displayTitle");
         resolutionLabel = root.Q<Label>("resolutionLabel");
-        resolutionValue = root.Q<Label>("resolutionValue");
-        resolutionPrevButton = root.Q<Button>("resolutionPrev");
-        resolutionNextButton = root.Q<Button>("resolutionNext");
+        resolutionDropdownButton = root.Q<Button>("resolutionDropdown");
+        resolutionOptions = root.Q<ScrollView>("resolutionOptions");
         displayModeLabel = root.Q<Label>("displayModeLabel");
         fullscreenToggleButton = root.Q<Button>("fullscreenToggle");
 
         //设置面板里的按钮和滑块不参与键盘焦点，避免改绑按键时被空格/方向键误触
         closeSettingsButton.focusable = false;
         resetSettingsButton.focusable = false;
-        resolutionPrevButton.focusable = false;
-        resolutionNextButton.focusable = false;
+        resolutionDropdownButton.focusable = false;
+        resolutionOptions.focusable = false;
         fullscreenToggleButton.focusable = false;
+        resolutionOptions.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+        //默认滚轮每格只滚 18px，不到一行；调成大约三行一格
+        resolutionOptions.mouseWheelScrollSize = 96f;
+        //列表展开并完成排版后，自动把当前选中的分辨率滚到可见位置
+        resolutionOptions.RegisterCallback<GeometryChangedEvent>(evt =>
+        {
+            if (!IsResolutionDropdownOpen()) return;
+            if (resolutionOptionButtons.TryGetValue(DisplaySettings.Resolution, out var selected))
+                resolutionOptions.ScrollTo(selected);
+        });
 
         volumeSlider.lowValue = SoundSettings.MinVolumePercent;
         volumeSlider.highValue = SoundSettings.MaxVolumePercent;
@@ -98,6 +110,7 @@ public class StartViewManager : MonoBehaviour
 
         BuildLanguageOptions();
         BuildBindingRows();
+        BuildResolutionOptions();
 
         newRoomButton.clicked += () => controller.NewRoom();
         joinRoomButton.clicked += () => controller.JoinRoom();
@@ -106,16 +119,7 @@ public class StartViewManager : MonoBehaviour
         settingsButton.clicked += OpenSettings;
         closeSettingsButton.clicked += CloseSettings;
         resetSettingsButton.clicked += ResetSettings;
-        resolutionPrevButton.clicked += () =>
-        {
-            DisplaySettings.SelectPreviousResolution();
-            RefreshDisplayRows();
-        };
-        resolutionNextButton.clicked += () =>
-        {
-            DisplaySettings.SelectNextResolution();
-            RefreshDisplayRows();
-        };
+        resolutionDropdownButton.clicked += ToggleResolutionDropdown;
         fullscreenToggleButton.clicked += () =>
         {
             DisplaySettings.SetFullscreen(!DisplaySettings.Fullscreen);
@@ -126,6 +130,15 @@ public class StartViewManager : MonoBehaviour
         {
             if (evt.target == settingsOverlay) CloseSettings();
         });
+        //点下拉框以外的地方先收起分辨率列表，不影响被点的控件
+        settingsOverlay.RegisterCallback<PointerDownEvent>(evt =>
+        {
+            if (!IsResolutionDropdownOpen()) return;
+            var target = evt.target as VisualElement;
+            if (ContainsElement(resolutionOptions, target) || ContainsElement(resolutionDropdownButton, target))
+                return;
+            SetResolutionDropdownOpen(false);
+        }, TrickleDown.TrickleDown);
 
         Localization.LanguageChanged += RefreshTexts;
         RefreshTexts();
@@ -161,7 +174,16 @@ public class StartViewManager : MonoBehaviour
             return;
         }
 
-        if (Input.GetKeyDown(KeyCode.Escape)) CloseSettings();
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            //下拉列表开着时 Esc 只收起列表，不退出设置
+            if (IsResolutionDropdownOpen())
+            {
+                SetResolutionDropdownOpen(false);
+                return;
+            }
+            CloseSettings();
+        }
     }
 
     //按当前支持的语言生成子选项，后续加语种不用改界面
@@ -209,6 +231,74 @@ public class StartViewManager : MonoBehaviour
         }
     }
 
+    //按系统支持的分辨率生成下拉选项，选中后立即保存并应用
+    void BuildResolutionOptions()
+    {
+        resolutionOptions.Clear();
+        resolutionOptionButtons.Clear();
+
+        foreach (var resolution in DisplaySettings.AvailableResolutions)
+        {
+            var option = new Button { text = resolution.ToString() };
+            option.AddToClassList("settings-option");
+            option.focusable = false;
+            var selectedResolution = resolution;
+            option.clicked += () =>
+            {
+                DisplaySettings.SetResolution(selectedResolution);
+                SetResolutionDropdownOpen(false);
+                RefreshDisplayRows();
+            };
+            resolutionOptions.Add(option);
+            resolutionOptionButtons[resolution] = option;
+        }
+    }
+
+    bool IsResolutionDropdownOpen()
+    {
+        return resolutionOptions.ClassListContains("is-open");
+    }
+
+    void ToggleResolutionDropdown()
+    {
+        SetResolutionDropdownOpen(!IsResolutionDropdownOpen());
+    }
+
+    void SetResolutionDropdownOpen(bool open)
+    {
+        if (open)
+        {
+            RefreshResolutionOptions();
+            PositionResolutionDropdown();
+        }
+        resolutionOptions.EnableInClassList("is-open", open);
+        resolutionDropdownButton.EnableInClassList("is-open", open);
+    }
+
+    //下拉列表是绝对定位的：贴着按钮下沿并置于右列最上层，避免被下面的行盖住
+    void PositionResolutionDropdown()
+    {
+        var parent = resolutionOptions.parent;
+        if (parent == null) return;
+        var buttonRect = parent.WorldToLocal(resolutionDropdownButton.worldBound);
+        resolutionOptions.style.left = buttonRect.x;
+        resolutionOptions.style.top = buttonRect.yMax + 4;
+        resolutionOptions.style.width = buttonRect.width;
+        resolutionOptions.BringToFront();
+    }
+
+    static bool ContainsElement(VisualElement root, VisualElement target)
+    {
+        if (root == null || target == null) return false;
+        return target == root || root.Contains(target);
+    }
+
+    void RefreshResolutionOptions()
+    {
+        foreach (var pair in resolutionOptionButtons)
+            pair.Value.EnableInClassList("is-selected", pair.Key.Equals(DisplaySettings.Resolution));
+    }
+
     void SelectLanguage(GameLanguage language)
     {
         Localization.SetLanguage(language);
@@ -229,6 +319,7 @@ public class StartViewManager : MonoBehaviour
     void OpenSettings()
     {
         SetOptionsOpen(false);
+        SetResolutionDropdownOpen(false);
         StopCapture();
         SetMenuFocusable(false);
         settingsOverlay.AddToClassList("is-open");
@@ -237,6 +328,7 @@ public class StartViewManager : MonoBehaviour
 
     void CloseSettings()
     {
+        SetResolutionDropdownOpen(false);
         StopCapture();
         settingsOverlay.RemoveFromClassList("is-open");
         SetMenuFocusable(true);
@@ -255,6 +347,7 @@ public class StartViewManager : MonoBehaviour
 
     void ResetSettings()
     {
+        SetResolutionDropdownOpen(false);
         StopCapture();
         InputBindings.ResetToDefaults();
         SoundSettings.ResetToDefaults();
@@ -272,6 +365,7 @@ public class StartViewManager : MonoBehaviour
 
     void BeginCapture(GameAction action)
     {
+        SetResolutionDropdownOpen(false);
         StopCapture();
         capturingAction = action;
         captureStartFrame = Time.frameCount;
@@ -348,15 +442,11 @@ public class StartViewManager : MonoBehaviour
 
     void RefreshDisplayRows()
     {
-        resolutionValue.text = DisplaySettings.Resolution.ToString();
+        resolutionDropdownButton.text = DisplaySettings.Resolution + " " + DropdownArrow;
         fullscreenToggleButton.text = Localization.Get(DisplaySettings.Fullscreen
             ? "settings.fullscreen"
             : "settings.windowed");
-
-        //只有一种分辨率时左右箭头没有意义，置灰
-        bool canSwitch = DisplaySettings.AvailableResolutions.Count > 1;
-        resolutionPrevButton.SetEnabled(canSwitch);
-        resolutionNextButton.SetEnabled(canSwitch);
+        RefreshResolutionOptions();
     }
 
     //把 KeyCode 转成界面上的短名字，常见按键比 ToString 更直观

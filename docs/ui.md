@@ -48,7 +48,7 @@
 │ 前进         [ W ]      主音量   ──────●──     80%   │
 │ 后退         [ S ]                                   │
 │ 车身左转     [ A ]      显示                         │
-│ 车身右转     [ D ]      分辨率  [<] 1920 × 1080 [>]  │
+│ 车身右转     [ D ]      分辨率    [ 1920 × 1080 ▼ ] │
 │ 炮塔左转     [ , ]      显示模式         [ 窗口 ]    │
 │ 炮塔右转     [ . ]                                   │
 │ 开火         [ 空格 ]                                │
@@ -67,7 +67,8 @@
   - `volumeSlider` 调整主音量（0~100%，右侧显示百分比），换算成 0~1 后立即写入 `AudioListener.volume`，影响游戏里所有声音。
   - `SoundSettings` 把百分比存到 `PlayerPrefs`（`tank.sound.volume`），默认 100%；启动时通过 `RuntimeInitializeOnLoadMethod` 自动读取并应用，其他场景直接进入 Play 也会生效。
 - **显示**：
-  - 分辨率左右箭头调用 `DisplaySettings.SelectPreviousResolution()` / `SelectNextResolution()` 在可选列表里循环切换；列表来自 `Screen.resolutions`，按宽高去重并从小到大排序，同时保证包含当前窗口分辨率。
+  - 点击 `resolutionDropdown` 展开 `resolutionOptions` 下拉列表（`ScrollView`，打开时按按钮位置绝对定位到按钮下方），选择一项调用 `DisplaySettings.SetResolution()` 立即保存并应用；列表来自 `Screen.resolutions`，按宽高去重并从小到大排序，同时保证包含当前窗口分辨率。
+  - 下拉列表打开时按 `Esc` 或点列表以外的区域先收起列表，不会直接关闭设置面板。
   - `fullscreenToggle` 在“窗口”和“全屏”之间切换：窗口模式调用 `Screen.SetResolution(w, h, FullScreenMode.Windowed)`，全屏模式用 `FullScreenMode.ExclusiveFullScreen` 并切到所选分辨率。
   - `DisplaySettings` 把宽、高、是否全屏存到 `PlayerPrefs`（`tank.display.width` / `tank.display.height` / `tank.display.fullscreen`），默认窗口模式（与构建配置一致）；第一次启动没有存档时以当前窗口大小为准，换了显示器后不在列表里的旧分辨率会回退到最接近的一项。
   - 改动立即保存并应用；启动时同样自动读取并应用。编辑器里 `Screen.SetResolution` 不会改 Game 视图尺寸，实际窗口效果以构建包为准。
