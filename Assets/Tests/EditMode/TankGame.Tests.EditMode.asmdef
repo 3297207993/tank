@@ -3,6 +3,7 @@
     "rootNamespace": "",
     "references": [
         "TankGame",
+        "Unity.Collections",
         "Unity.Netcode.Runtime",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"

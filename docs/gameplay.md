@@ -60,6 +60,7 @@ flowchart LR
 ## 驾驶与炮塔
 
 - 车身和炮塔是分开转的：`A/D` 转车身，`,`/`.` 转炮塔。炮塔角度会通过 `NetworkVariable<float> turretAngle` 同步给其他客户端。
+- 每辆坦克正下方显示玩家名字（电脑玩家显示“电脑 N”），标签始终水平，不随车身旋转。
 - 车身移动走自研 `FixedNetworkTransform`：本地先动，再把增量上报服务器；服务器定期广播快照校准。详见 [network.md](network.md#fixednetworktransform)。
 - 炮塔的本地角度由服务器写入 `turretAngle`。服务器每 0.25 秒兜底同步一次，保证中途加入的客户端也能拿到正确朝向。
 

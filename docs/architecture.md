@@ -51,9 +51,10 @@ tank（Tag: Tank）
 ├─ Rigidbody2D
 ├─ BoxCollider2D               1.3 × 1.5
 ├─ 坦克机身                     SpriteRenderer，车头朝下（旋转 180°）
-└─ 旋转轴
-   ├─ NetworkTransform         官方组件，只同步旋转
-   └─ 炮塔                     SpriteRenderer，炮管朝左（旋转 -90°）
+├─ 旋转轴
+│  ├─ NetworkTransform         官方组件，只同步旋转
+│  └─ 炮塔                     SpriteRenderer，炮管朝左（旋转 -90°）
+└─ NameTag                      TextMeshPro 名字标签 + TankNameTag，始终水平跟在坦克正下方
 ```
 
 几个容易踩的点：
@@ -61,6 +62,9 @@ tank（Tag: Tank）
 - `TankController.turret` 指向的是 **旋转轴**（炮塔的父节点），不是炮塔本身；旋转轴上的 `NetworkTransform` 负责同步旋转，炮塔作为子物体跟着转，`NetworkVariable<float> turretAngle` 负责中途加入时的朝向兜底。
 - 车身根节点用的是自研 `FixedNetworkTransform`，不是官方 `NetworkTransform`。
 - 子弹、路障、`MapContainer`、旋转轴用的是官方 `NetworkTransform`。
+- `NameTag` 是车身根节点的子物体，但不跟着车身转：`TankNameTag` 在 `LateUpdate` 把它摆到坦克正下方并保持水平。
+- 名字存在 `TankController.playerName`（`NetworkVariable<FixedString64Bytes>`），服务器在 `Spawn` 前用 `SetPlayerName` 写入，生成消息里一起同步，标签不依赖 `PlayerListManager`。注意 `Spawn` 之前 `IsServer` 还是 `false`，`SetPlayerName` 只在已生成后用 `IsServer` 拦客户端调用。
+- 名字用动态字体 `STKAITI SDF`，运行中遇到新字时 TextMeshPro 只把字形写进 CPU 侧图集，`TankController.ApplyPlayerName` 在 `ForceMeshUpdate` 后补了一次 `atlasTexture.Apply`，否则新名字的字在游戏里显示不出来。
 
 ## 代码分层
 
@@ -146,6 +150,7 @@ sequenceDiagram
 | 坦克位置 / 朝向 | 客户端预测，服务器转发 | 所有客户端 | `FixedNetworkTransform` |
 | 炮塔角度 | 服务器 | 所有客户端 | `NetworkVariable<float> turretAngle`，初始 270 |
 | 弹药数 | 服务器 | 所有客户端 | `NetworkVariable<int> bulletCount`，初始 5 |
+| 坦克名字 | 服务器（开战时） | 所有客户端 | `NetworkVariable<FixedString64Bytes> playerName`，显示在坦克下方 |
 | 玩家列表 / 战绩 | 服务器 | 所有客户端 | `NetworkList<ClientData>` |
 | 地图格子数据 | 服务器 | 仅服务器（AI 用） | `MapGenerator.CurrentMap`；客户端只看到同步出来的路障 |
 | 子弹 | 服务器生成 | 所有客户端 | 子弹是 `NetworkObject`，物理表现各端本地跑 |

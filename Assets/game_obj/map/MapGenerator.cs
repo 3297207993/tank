@@ -51,11 +51,13 @@ public class MapGenerator : NetworkBehaviour
         foreach (var data in FindObjectOfType<PlayerListManager>().PlayerList)
         {
             GameObject tank = Instantiate(tankObj, new Vector3(0, 0, 0), Quaternion.identity);
+            var controller = tank.GetComponent<TankController>();
+            //名字要在 Spawn 之前写入，随生成消息一起同步，坦克下方的标签才能立刻显示
+            controller.SetPlayerName(data.name);
             if (data.isBot)
             {
                 //电脑玩家由服务器直接持有，不是真实连接，不能走 SpawnAsPlayerObject
                 tank.GetComponent<NetworkObject>().Spawn(true);
-                var controller = tank.GetComponent<TankController>();
                 controller.isBot = true;
                 controller.SetPlayerId(data.clientId);
                 spawnedBots.Add(tank);

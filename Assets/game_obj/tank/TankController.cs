@@ -1,5 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
+using Unity.Collections;
 using Unity.Netcode;
 using Unity.Netcode.Components;
 using UnityEngine;
@@ -9,7 +11,10 @@ public class TankController : NetworkBehaviour
     public GameObject turret;
     public GameObject bullet;
     public GameObject destoryEffect;
+    //坦克下方的名字标签，由服务器在生成坦克前写入名字
+    public TMP_Text nameLabel;
     NetworkVariable<int> bulletCount = new(5);
+    NetworkVariable<FixedString64Bytes> playerName = new();
     //炮塔本地角度，服务器写入，其他客户端用它复现炮塔朝向
     //初值 270 对应 prefab 里炮塔的 -90 度，避免开局或中途加入的客户端先把炮塔掰到 0 度
     NetworkVariable<float> turretAngle = new(270f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
@@ -19,6 +24,7 @@ public class TankController : NetworkBehaviour
     [System.NonSerialized] public ulong playerId;
 
     public int Ammo => bulletCount.Value;
+    public string PlayerName => playerName.Value.ToString();
 
     /// <summary>子弹初速度，取自子弹 prefab；取不到子弹时返回 0。</summary>
     public float BulletSpeed
@@ -36,6 +42,8 @@ public class TankController : NetworkBehaviour
     {
         playerId = OwnerClientId;
         turretAngle.OnValueChanged += OnTurretAngleChanged;
+        playerName.OnValueChanged += OnPlayerNameChanged;
+        ApplyPlayerName();
         if (IsServer)
         {
             //开局先把真实炮塔角度写进去；之后定期兜底，保证中途加入的客户端也能拿到正确朝向
@@ -51,12 +59,48 @@ public class TankController : NetworkBehaviour
     public override void OnNetworkDespawn()
     {
         turretAngle.OnValueChanged -= OnTurretAngleChanged;
+        playerName.OnValueChanged -= OnPlayerNameChanged;
         CancelInvoke(nameof(SyncTurretAngle));
     }
 
     public void SetPlayerId(ulong id)
     {
         playerId = id;
+    }
+
+    /// <summary>
+    /// 服务器在生成坦克前写入玩家名字，随 NetworkObject 一起同步给所有客户端。
+    /// 生成前 IsServer 还没赋值，所以这里不能靠 IsServer 判断；已生成后只允许服务器改。
+    /// </summary>
+    public void SetPlayerName(FixedString64Bytes name)
+    {
+        if (IsSpawned && !IsServer) return;
+        playerName.Value = name;
+        ApplyPlayerName();
+    }
+
+    void OnPlayerNameChanged(FixedString64Bytes previous, FixedString64Bytes current)
+    {
+        ApplyPlayerName();
+    }
+
+    void ApplyPlayerName()
+    {
+        if (nameLabel == null) return;
+        nameLabel.text = playerName.Value.ToString();
+        //加粗一点，地图缩小时名字也能看清
+        var material = nameLabel.fontSharedMaterial;
+        if (material != null) material.SetFloat(ShaderUtilities.ID_FaceDilate, 0.55f);
+        nameLabel.ForceMeshUpdate();
+        //动态字体第一次遇到新字时只写进了 CPU 侧的图集，这里补一次上传，否则新名字的字显示不出来
+        var font = nameLabel.font;
+        if (font != null && font.atlasPopulationMode == AtlasPopulationMode.Dynamic && font.atlasTextures != null)
+        {
+            foreach (var atlas in font.atlasTextures)
+            {
+                if (atlas != null) atlas.Apply(false, false);
+            }
+        }
     }
 
     void OnTurretAngleChanged(float previous, float current)

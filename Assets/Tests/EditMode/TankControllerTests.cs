@@ -48,4 +48,15 @@ public class TankControllerTests
 
         Assert.AreEqual(6f, tank.BulletSpeed, 0.0001f);
     }
+
+    [Test]
+    public void SetPlayerName_BeforeSpawn_StoresName()
+    {
+        //生成前 IsServer 还是 false，名字也必须能写进去，否则坦克下方的标签是空的
+        var tank = CreateTank();
+
+        tank.SetPlayerName("阿强");
+
+        Assert.AreEqual("阿强", tank.PlayerName);
+    }
 }
