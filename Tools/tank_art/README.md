@@ -49,3 +49,20 @@ python preview_menu.py                 # 不开 Unity，预览卡片叠在封面
 - 换图时**保留同名 `.meta` 和 GUID**，直接覆盖 PNG 即可，USS 按 GUID 引用，不需要改代码。
 - 生成器中央留空是有意的：开始菜单的卡片会盖在那里。
 - `preview_menu.py` 只是近似模拟 UI Toolkit 的排版（同样的 STKAITI 字体、PanelSettings 的 1200×800 参考分辨率），最终以 Unity 里为准。
+
+## 墙壁贴图
+
+`gen_wall_art.py` 生成 `Assets/game_obj/map/wall.png`（游戏中路障的可见贴图），风格沿用封面的墙壁：近黑 `#060b13` 墙身、圆角端头、柔和外晕（`#060b13` 高斯模糊）以及两侧的冷色细高光 `#2e4664`。
+
+```bash
+python gen_wall_art.py                 # 直接写入 Assets/game_obj/map/wall.png
+python gen_wall_art.py --out out/wall.png
+```
+
+画布约定（改图前先看）：
+
+- 贴图 168×768，Unity 里 PPU 200，对应 0.84×3.84 世界单位；`roadblock.prefab` 的子物体 `Square` 缩放为 (1, 1, 1)、颜色为白色，颜色都烘焙在 PNG 里
+- 一段墙在网格节点之间长 3 单位：圆角帽以节点为圆心、向外多出 0.1 单位，相邻墙段重叠后形成连续墙体和圆润的拐角
+- 墙身宽 0.2 单位，与 `BoxCollider2D` 的 0.2×3 碰撞体一致；外晕只是视觉效果，不改变碰撞
+- 水平墙是同一张图旋转 90°，所以外晕和两侧高光做成左右对称，不烘焙方向性阴影
+- 导入设置：Sprite（Single）、PPU 200、Max Size 1024、Trilinear、开启 Mip Maps、关闭压缩；`.meta` 的 GUID 被 `roadblock.prefab` 引用，不能随意更换

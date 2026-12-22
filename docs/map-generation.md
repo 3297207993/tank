@@ -111,7 +111,7 @@ flowchart TD
 | 顶行 `(i, yCount-1)` 的 `Up` | `(i*3 + 1.5, yCount*3)` | z = 90° |
 | 最右列 `(xCount-1, j)` 的 `Right` | `(xCount*3, j*3 + 1.5)` | 0° |
 
-所有路障都挂在 `MapContainer` 下，作为 `NetworkObject` 生成，客户端会看到同样的布局。
+所有路障都挂在 `MapContainer` 下，作为 `NetworkObject` 生成，客户端会看到同样的布局。路障子物体 `Square` 用 `Assets/game_obj/map/wall.png`（由 `Tools/tank_art/gen_wall_art.py` 生成）绘制带圆角和柔和边缘的墙体，碰撞体仍是 0.2 × 3，不影响物理和寻路。
 
 ### 6. 保存地图数据
 
