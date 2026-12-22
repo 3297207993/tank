@@ -93,8 +93,8 @@ public class StartViewManager : MonoBehaviour
         resolutionOptions.focusable = false;
         fullscreenToggleButton.focusable = false;
         resolutionOptions.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
-        //默认滚轮每格只滚 18px，不到一行；调成大约三行一格
-        resolutionOptions.mouseWheelScrollSize = 96f;
+        //默认滚轮每格只滚 18px，不到一行；调快一些，大约六行一格
+        resolutionOptions.mouseWheelScrollSize = 192f;
         //列表展开并完成排版后，自动把当前选中的分辨率滚到可见位置
         resolutionOptions.RegisterCallback<GeometryChangedEvent>(evt =>
         {
