@@ -7,7 +7,7 @@ public class TankNameTag : MonoBehaviour
 {
     public Transform target;
     //标签相对坦克中心的偏移，负值是坦克下方
-    public float offsetY = -1.35f;
+    public float offsetY = -1.05f;
 
     void Awake()
     {
